@@ -574,6 +574,9 @@ private fun OptionsPage(
             2 to stringResource(R.string.ringer_mode_normal),
             3 to stringResource(R.string.ringer_mode_no_change),
         )
+    val refreshRates =
+        listOf(0 to stringResource(R.string.refresh_rate_lock_none)) +
+            viewModel.refreshRates.map { it to stringResource(R.string.refresh_rate_lock_entry, it) }
     val quickStartCount = viewModel.quickStartApps.split(',').count { it.isNotBlank() }
 
     fun matches(vararg texts: String): Boolean {
@@ -667,6 +670,20 @@ private fun OptionsPage(
                     shape,
                     idx,
                 )
+            }
+        }
+        if (viewModel.refreshRates.size > 1) {
+            val trr = stringResource(R.string.refresh_rate_lock_title)
+            val srr =
+                (refreshRates.firstOrNull { it.first == viewModel.refreshRateLock }
+                        ?: refreshRates.first())
+                    .second
+            if (matches(trr, srr)) {
+                add { idx, shape ->
+                    CookieActionRow(Icons.Rounded.Speed, trr, srr, shape = shape, index = idx) {
+                        choice = "refresh_rate"
+                    }
+                }
             }
         }
         val t2 = stringResource(R.string.stay_awake_title)
@@ -954,6 +971,15 @@ private fun OptionsPage(
                 ringers,
                 viewModel.ringerMode,
                 viewModel::updateRingerMode,
+            ) {
+                choice = null
+            }
+        "refresh_rate" ->
+            SettingsChoiceDialog(
+                stringResource(R.string.refresh_rate_lock_title),
+                refreshRates,
+                viewModel.refreshRateLock,
+                viewModel::updateRefreshRateLock,
             ) {
                 choice = null
             }
