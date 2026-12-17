@@ -85,6 +85,7 @@ import androidx.compose.material.icons.rounded.ScreenLockPortrait
 import androidx.compose.material.icons.rounded.Screenshot
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.Vibration
@@ -622,6 +623,27 @@ private fun OptionsPage(
             add { idx, shape ->
                 CookieActionRow(Icons.Rounded.Call, t3, s3, shape = shape, index = idx) {
                     choice = "calls"
+                }
+            }
+        }
+        if (viewModel.callsMode != 0) {
+            val td = stringResource(R.string.in_game_calls_delay_title)
+            val sd =
+                if (viewModel.callsDelay == 0)
+                    stringResource(R.string.in_game_calls_delay_immediately)
+                else stringResource(R.string.in_game_calls_delay_entry, viewModel.callsDelay)
+            if (matches(td, sd)) {
+                add { idx, shape ->
+                    CookieSliderRow(
+                        Icons.Rounded.Timer,
+                        td,
+                        viewModel.callsDelay.toFloat(),
+                        sd,
+                        0f..10f,
+                        { viewModel.updateCallsDelay(it.roundToInt()) },
+                        shape,
+                        idx,
+                    )
                 }
             }
         }
