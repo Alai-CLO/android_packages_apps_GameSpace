@@ -26,6 +26,9 @@ import android.os.RemoteException
 import android.os.ServiceManager
 import android.provider.Settings
 import android.util.Log
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import io.chaldeaprjkt.gamespace.R
 import io.chaldeaprjkt.gamespace.data.GameConfig
 import io.chaldeaprjkt.gamespace.data.GameConfig.Companion.asConfig
@@ -37,7 +40,7 @@ class GameModeUtils @Inject constructor(private val context: Context) {
 
     private var manager: GameManager? = null
     private var performanceBoostActive = false
-    var activeGame: UserGame? = null
+    var activeGame: UserGame? by mutableStateOf(null)
 
     fun bind(manager: GameManager) {
         this.manager = manager
@@ -80,6 +83,17 @@ class GameModeUtils @Inject constructor(private val context: Context) {
         manager?.setGameMode(packageName, mode)
         activeGame = setGameModeFor(packageName, systemSettings, mode)
         setPerformanceBoost(mode == GameManager.GAME_MODE_PERFORMANCE)
+    }
+
+    // Not saved, so the game's own mode comes back on the next launch
+    fun applySessionGameMode(mode: Int): Boolean {
+        val game = activeGame ?: return false
+        if (game.mode == mode) return false
+        val manager = manager ?: return false
+        runCatching { manager.setGameMode(game.packageName, mode) }.getOrElse { return false }
+        activeGame = game.copy(mode = mode)
+        setPerformanceBoost(mode == GameManager.GAME_MODE_PERFORMANCE)
+        return true
     }
 
     fun setGameModeFor(packageName: String, systemSettings: SystemSettings, mode: Int): UserGame {

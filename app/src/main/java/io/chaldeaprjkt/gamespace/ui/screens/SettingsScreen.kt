@@ -826,6 +826,27 @@ private fun OptionsPage(
                     shape,
                     idx,
                 )
+                SettingsToggle(
+                    stringResource(R.string.heat_warning_title),
+                    stringResource(R.string.heat_warning_summary),
+                    viewModel.heatWarning,
+                    viewModel::updateHeatWarning,
+                )
+                if (viewModel.heatWarning) {
+                    SettingsSlider(
+                        stringResource(R.string.heat_warning_temp_title),
+                        viewModel.heatWarningTemp.toFloat(),
+                        stringResource(R.string.heat_warning_temp_entry, viewModel.heatWarningTemp),
+                        40f..55f,
+                        { viewModel.updateHeatWarningTemp(it.roundToInt()) },
+                    )
+                    SettingsToggle(
+                        stringResource(R.string.heat_battery_mode_title),
+                        stringResource(R.string.heat_battery_mode_summary),
+                        viewModel.heatBatteryMode,
+                        viewModel::updateHeatBatteryMode,
+                    )
+                }
             }
         }
         val t1 = stringResource(R.string.game_memory_management_title)

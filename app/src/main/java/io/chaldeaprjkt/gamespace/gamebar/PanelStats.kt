@@ -25,6 +25,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalDensity
@@ -123,7 +124,11 @@ internal enum class PanelScreen(val title: Int) {
 internal const val PANEL_CONTENT_MOTION_MS = 225
 
 @Composable
-internal fun PanelStatus(monitor: SessionPerformanceMonitor, onBatteryClick: () -> Unit) {
+internal fun PanelStatus(
+    monitor: SessionPerformanceMonitor,
+    hotTempC: Int? = null,
+    onBatteryClick: () -> Unit,
+) {
     val context = LocalContext.current
     val colors = GameSpaceTheme.colors
     val battery = monitor.battery.collectAsState().value.current
@@ -209,7 +214,7 @@ internal fun PanelStatus(monitor: SessionPerformanceMonitor, onBatteryClick: () 
                 Text(
                     stringResource(R.string.panel_temperature, temp.roundToInt()),
                     style = TelemetryCompactStyle,
-                    color = colors.onSurfaceVariant,
+                    color = if (hotTempC != null && temp >= hotTempC) colors.error else colors.onSurfaceVariant,
                     maxLines = 1,
                     softWrap = false,
                 )
