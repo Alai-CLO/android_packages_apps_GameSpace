@@ -828,7 +828,7 @@ private fun OptionsPage(
             }
         }
         val t2 = stringResource(R.string.game_cache_management_title)
-        val s2 = stringResource(R.string.game_cache_management_summary)
+        val s2 = stringResource(R.string.game_cache_management_summary_low_storage)
         if (matches(t2, s2)) {
             add { idx, shape ->
                 CookieToggleRow(
