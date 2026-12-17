@@ -747,6 +747,23 @@ private fun OptionsPage(
                 )
             }
         }
+        if (viewModel.highTouchPollingSupported) {
+            val tht = stringResource(R.string.high_touch_polling_rate_title)
+            val sht = stringResource(R.string.high_touch_polling_rate_summary)
+            if (matches(tht, sht)) {
+                add { idx, shape ->
+                    CookieToggleRow(
+                        Icons.Rounded.TouchApp,
+                        tht,
+                        sht,
+                        viewModel.highTouchPollingRate,
+                        viewModel::updateHighTouchPollingRate,
+                        shape,
+                        idx,
+                    )
+                }
+            }
+        }
         if (viewModel.hasVibrator) {
             val t6 = stringResource(R.string.pulse_bass_haptics_disabled_title)
             val s6 = stringResource(R.string.pulse_bass_haptics_disabled_summary)
