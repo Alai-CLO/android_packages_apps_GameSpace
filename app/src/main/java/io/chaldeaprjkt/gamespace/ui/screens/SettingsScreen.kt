@@ -883,6 +883,12 @@ private fun OptionsPage(
                     idx,
                 )
                 SettingsToggle(
+                    stringResource(R.string.stop_recording_on_exit_title),
+                    stringResource(R.string.stop_recording_on_exit_summary),
+                    viewModel.stopRecordingOnExit,
+                    viewModel::updateStopRecordingOnExit,
+                )
+                SettingsToggle(
                     stringResource(R.string.heat_warning_title),
                     stringResource(R.string.heat_warning_summary),
                     viewModel.heatWarning,
