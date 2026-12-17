@@ -71,6 +71,7 @@ import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.DoNotDisturbOn
 import androidx.compose.material.icons.rounded.Gamepad
 import androidx.compose.material.icons.rounded.Layers
+import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Notifications
@@ -812,6 +813,21 @@ private fun OptionsPage(
     }
 
     val optimizationRows = buildList<@Composable (Int, androidx.compose.ui.graphics.Shape) -> Unit> {
+        val ts = stringResource(R.string.session_summary_setting_title)
+        val ss = stringResource(R.string.session_summary_setting_summary)
+        if (matches(ts, ss)) {
+            add { idx, shape ->
+                CookieToggleRow(
+                    Icons.Rounded.Insights,
+                    ts,
+                    ss,
+                    viewModel.sessionSummary,
+                    viewModel::updateSessionSummary,
+                    shape,
+                    idx,
+                )
+            }
+        }
         val t1 = stringResource(R.string.game_memory_management_title)
         val s1 = stringResource(R.string.game_memory_management_summary)
         if (matches(t1, s1)) {
