@@ -673,6 +673,23 @@ private fun OptionsPage(
                 )
             }
         }
+        if (viewModel.outdoorModeSupported) {
+            val tom = stringResource(R.string.auto_outdoor_mode_disabled_title)
+            val som = stringResource(R.string.auto_outdoor_mode_disabled_summary)
+            if (matches(tom, som)) {
+                add { idx, shape ->
+                    CookieToggleRow(
+                        Icons.Rounded.BrightnessAuto,
+                        tom,
+                        som,
+                        viewModel.noAutoOutdoorMode,
+                        viewModel::updateNoAutoOutdoorMode,
+                        shape,
+                        idx,
+                    )
+                }
+            }
+        }
         if (viewModel.refreshRates.size > 1) {
             val trr = stringResource(R.string.refresh_rate_lock_title)
             val srr =
