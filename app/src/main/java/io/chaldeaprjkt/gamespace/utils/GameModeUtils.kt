@@ -90,7 +90,14 @@ class GameModeUtils @Inject constructor(private val context: Context) {
         val game = activeGame ?: return false
         if (game.mode == mode) return false
         val manager = manager ?: return false
-        runCatching { manager.setGameMode(game.packageName, mode) }.getOrElse { return false }
+        // The framework silently ignores apps it doesn't treat as games and modes a game opted out of
+        val applied = runCatching {
+            mode in manager.getAvailableGameModes(game.packageName) && run {
+                manager.setGameMode(game.packageName, mode)
+                manager.getGameMode(game.packageName) == mode
+            }
+        }.getOrDefault(false)
+        if (!applied) return false
         activeGame = game.copy(mode = mode)
         setPerformanceBoost(mode == GameManager.GAME_MODE_PERFORMANCE)
         return true
