@@ -170,6 +170,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var picker by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedGame by rememberSaveable { mutableStateOf<String?>(null) }
+    var driversSheet by rememberSaveable { mutableStateOf(false) }
     val gamesScroll = rememberLazyListState()
     val settingsScroll = rememberLazyListState()
     val crosshairScroll = rememberLazyListState()
@@ -244,6 +245,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                             viewModel = viewModel,
                             listState = settingsScroll,
                             onQuickStart = { openPicker("quick_start") },
+                            onVulkanDrivers = { driversSheet = true },
                             bottomPadding = dockSpace,
                         )
                     else -> CrosshairScreen(viewModel, crosshairScroll, dockSpace)
@@ -263,10 +265,22 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
     selectedGame?.let { pkg ->
         val game = viewModel.registeredGames.firstOrNull { it.packageName == pkg }
         if (game != null) {
-            GameOptionsSheet(game, viewModel) { selectedGame = null }
+            GameOptionsSheet(
+                game,
+                viewModel,
+                onManageDrivers = {
+                    selectedGame = null
+                    driversSheet = true
+                },
+                onDismiss = { selectedGame = null },
+            )
         } else {
             selectedGame = null
         }
+    }
+
+    if (driversSheet) {
+        VulkanDriversSheet(viewModel, onDismiss = { driversSheet = false })
     }
 
     if (showLaunchAnimation) {
@@ -555,6 +569,7 @@ private fun OptionsPage(
     viewModel: SettingsViewModel,
     listState: LazyListState,
     onQuickStart: () -> Unit,
+    onVulkanDrivers: () -> Unit,
     bottomPadding: Dp,
 ) {
     val colors = GameSpaceTheme.colors
@@ -939,6 +954,17 @@ private fun OptionsPage(
                     shape,
                     idx,
                 )
+            }
+        }
+        if (viewModel.vulkanDriversSupported) {
+            val tvk = stringResource(R.string.vulkan_drivers_title)
+            val svk = stringResource(R.string.vulkan_drivers_summary)
+            if (matches(tvk, svk)) {
+                add { idx, shape ->
+                    CookieActionRow(Icons.Rounded.Memory, tvk, svk, shape = shape, index = idx) {
+                        onVulkanDrivers()
+                    }
+                }
             }
         }
         if (viewModel.isBypassSupported) {

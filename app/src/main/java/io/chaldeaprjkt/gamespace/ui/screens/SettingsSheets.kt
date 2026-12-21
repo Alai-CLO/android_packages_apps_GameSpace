@@ -302,9 +302,24 @@ fun AppPickerSheet(viewModel: SettingsViewModel, quickStart: Boolean, onDismiss:
 }
 
 @Composable
-fun GameOptionsSheet(game: RegisteredGame, viewModel: SettingsViewModel, onDismiss: () -> Unit) {
+fun GameOptionsSheet(
+    game: RegisteredGame,
+    viewModel: SettingsViewModel,
+    onManageDrivers: () -> Unit,
+    onDismiss: () -> Unit,
+) {
     val colors = GameSpaceTheme.colors
     val haptics = rememberGameSpaceHaptics()
+    var vulkanDialog by rememberSaveable { mutableStateOf(false) }
+    var vulkanDriver by
+        remember(game.packageName) { mutableStateOf(viewModel.getVulkanDriver(game.packageName)) }
+    val hasVulkanDrivers =
+        remember(game.packageName) { viewModel.canUseVulkanDriver(game.packageName) }
+    val vulkanDrivers =
+        listOf<Pair<String?, String>>(null to stringResource(R.string.vulkan_driver_system)) +
+            viewModel.vulkanDrivers.map { it.id to it.name }
+    val currentVulkanDriver =
+        vulkanDrivers.firstOrNull { it.first == vulkanDriver } ?: vulkanDrivers.first()
     var driverDialog by rememberSaveable { mutableStateOf(false) }
     var removeDialog by rememberSaveable { mutableStateOf(false) }
     var driver by
@@ -459,6 +474,15 @@ fun GameOptionsSheet(game: RegisteredGame, viewModel: SettingsViewModel, onDismi
                         driverDialog = true
                     }
                 }
+                if (hasVulkanDrivers) {
+                    SettingsAction(
+                        stringResource(R.string.vulkan_driver_title),
+                        currentVulkanDriver.second,
+                    ) {
+                        if (viewModel.vulkanDrivers.isEmpty()) onManageDrivers()
+                        else vulkanDialog = true
+                    }
+                }
             }
 
             Surface(
@@ -500,7 +524,19 @@ fun GameOptionsSheet(game: RegisteredGame, viewModel: SettingsViewModel, onDismi
             driverDialog = false
         }
     }
-
+    if (vulkanDialog) {
+        SettingsChoiceDialog(
+            stringResource(R.string.vulkan_driver_title),
+            vulkanDrivers,
+            currentVulkanDriver.first,
+            {
+                viewModel.updateVulkanDriver(game.packageName, it)
+                vulkanDriver = it
+            },
+        ) {
+            vulkanDialog = false
+        }
+    }
     if (removeDialog) {
         AlertDialog(
             onDismissRequest = { removeDialog = false },
