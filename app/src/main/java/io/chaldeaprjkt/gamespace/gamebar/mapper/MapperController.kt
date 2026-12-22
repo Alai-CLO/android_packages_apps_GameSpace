@@ -33,6 +33,7 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import io.chaldeaprjkt.gamespace.ui.theme.GameSpaceTheme
 import com.android.axion.compose.lifecycle.repeatWhenAttached
 import com.google.gson.Gson
 
@@ -98,10 +99,7 @@ class MapperController(
                 repeatOnLifecycle(Lifecycle.State.STARTED) {
                     setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
                     setContent {
-                        MaterialExpressiveTheme(
-                            colorScheme = dynamicDarkColorScheme(context),
-                            motionScheme = MotionScheme.expressive(),
-                        ) {
+                        GameSpaceTheme(applySystemBars = false) {
                             TapPointOverlay(
                                 mappings = mappings,
                                 keyCaptureEvent = keyCaptureEvent.value,

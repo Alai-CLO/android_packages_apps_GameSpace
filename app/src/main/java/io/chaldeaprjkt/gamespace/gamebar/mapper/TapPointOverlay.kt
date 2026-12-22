@@ -47,6 +47,7 @@ import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -64,12 +65,18 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.chaldeaprjkt.gamespace.R
+import io.chaldeaprjkt.gamespace.ui.theme.ExpressiveShapes
+import io.chaldeaprjkt.gamespace.ui.theme.GameSpaceTheme
+import io.chaldeaprjkt.gamespace.ui.theme.GlassTier
+import io.chaldeaprjkt.gamespace.ui.theme.gameSpaceGlass
+import io.chaldeaprjkt.gamespace.ui.theme.rememberGameSpaceHaptics
 import kotlin.math.roundToInt
 
 @Composable
@@ -115,15 +122,35 @@ fun TapPointOverlay(
         onKeyCaptureConsumed()
     }
 
+    val colors = GameSpaceTheme.colors
+    val haptics = rememberGameSpaceHaptics()
     Box(
         modifier = Modifier
             .fillMaxSize()
             .onSizeChanged { containerSize = it }
     ) {
+        Surface(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = 24.dp, start = 16.dp, end = 16.dp),
+            shape = CircleShape,
+            color = Color.Transparent,
+        ) {
+            Text(
+                text = stringResource(R.string.overlay_mapper_hint),
+                modifier = Modifier
+                    .gameSpaceGlass(shape = CircleShape, tier = GlassTier.OVERLAY)
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                color = colors.onSurface,
+                style = MaterialTheme.typography.labelMedium,
+            )
+        }
+
         points.forEachIndexed { index, point ->
             val isSelected = point.id == selectedPointId
+            val nodeShape = if (isSelected) ExpressiveShapes.Cookie9 else ExpressiveShapes.Burst8
             val pointScale by animateFloatAsState(
-                targetValue = if (isSelected) 1.15f else 1f,
+                targetValue = if (isSelected) 1.18f else 1f,
                 animationSpec = tween(150),
                 label = "point_scale"
             )
@@ -154,31 +181,34 @@ fun TapPointOverlay(
                     .pointerInput(point.id) {
                         detectTapGestures(
                             onTap = {
+                                haptics.tick()
                                 selectedPointId = point.id
                                 onRequestKeyCapture(point.id)
                             },
                             onLongPress = {
+                                haptics.reject()
                                 points.removeAt(index)
                                 if (selectedPointId == point.id) selectedPointId = -1
                             }
                         )
                     }
                     .background(
-                        color = if (isSelected) Color(0xCC4FC3F7)
-                        else Color(0xCC212121),
-                        shape = CircleShape
+                        color =
+                            if (isSelected) colors.primary.copy(alpha = 0.88f)
+                            else colors.surfaceContainerHighest.copy(alpha = 0.88f),
+                        shape = nodeShape
                     )
                     .border(
                         width = 2.dp,
-                        color = if (isSelected) Color(0xFF4FC3F7)
-                        else Color(0xFFBDBDBD),
-                        shape = CircleShape
+                        color = if (isSelected) colors.onPrimary else colors.primary.copy(alpha = 0.7f),
+                        shape = nodeShape
                     )
             ) {
                 Text(
                     text = if (point.keyCode == 0) "?" else point.label,
-                    color = Color.White,
-                    fontSize = 10.sp,
+                    color = if (isSelected) colors.onPrimary else colors.onSurface,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
                     maxLines = 1,
                 )
@@ -194,16 +224,16 @@ fun TapPointOverlay(
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .background(
-                        color = Color(0xDD000000),
-                        shape = RoundedCornerShape(16.dp)
+                    .gameSpaceGlass(
+                        shape = ExpressiveShapes.diagonal(0, 24, 12),
+                        tier = GlassTier.OVERLAY,
                     )
-                    .padding(horizontal = 32.dp, vertical = 20.dp)
+                    .padding(horizontal = 28.dp, vertical = 18.dp)
             ) {
                 Text(
                     text = stringResource(R.string.mapper_press_button),
-                    color = Color.White,
-                    style = MaterialTheme.typography.bodyLarge,
+                    color = colors.onSurface,
+                    style = MaterialTheme.typography.titleMedium,
                 )
             }
         }
@@ -212,16 +242,14 @@ fun TapPointOverlay(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(bottom = 32.dp)
-                .background(
-                    color = Color(0xCC1A1A1A),
-                    shape = RoundedCornerShape(28.dp)
-                )
-                .padding(horizontal = 8.dp, vertical = 4.dp),
+                .gameSpaceGlass(shape = CircleShape, tier = GlassTier.OVERLAY)
+                .padding(horizontal = 10.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             FilledIconButton(
                 onClick = {
+                    haptics.click()
                     val cx = containerSize.width / 2f
                     val cy = containerSize.height / 2f
                     val id = nextId++
@@ -229,9 +257,10 @@ fun TapPointOverlay(
                     selectedPointId = id
                     onRequestKeyCapture(id)
                 },
+                shape = ExpressiveShapes.Cookie9,
                 colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    containerColor = colors.primaryContainer,
+                    contentColor = colors.onPrimaryContainer,
                 ),
             ) {
                 Icon(Icons.Default.Add, contentDescription = stringResource(R.string.mapper_add_point))
@@ -240,12 +269,14 @@ fun TapPointOverlay(
             if (selectedPointId != -1) {
                 FilledIconButton(
                     onClick = {
+                        haptics.reject()
                         points.removeAll { it.id == selectedPointId }
                         selectedPointId = -1
                     },
+                    shape = ExpressiveShapes.Cookie8,
                     colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer,
-                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                        containerColor = colors.errorContainer,
+                        contentColor = colors.onErrorContainer,
                     ),
                 ) {
                     Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.mapper_delete_point))
@@ -253,17 +284,22 @@ fun TapPointOverlay(
             }
 
             FilledIconButton(
-                onClick = onCancel,
+                onClick = {
+                    haptics.tick()
+                    onCancel()
+                },
+                shape = CircleShape,
                 colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    containerColor = colors.surfaceContainerHigh,
+                    contentColor = colors.onSurfaceVariant,
                 ),
             ) {
-                Icon(Icons.Default.Close, contentDescription = stringResource(R.string.cancel))
+                Icon(Icons.Default.Close, contentDescription = stringResource(android.R.string.cancel))
             }
 
             FilledIconButton(
                 onClick = {
+                    haptics.confirm()
                     if (containerSize.width > 0 && containerSize.height > 0) {
                         val result = points.map { p ->
                             TapMapping(
@@ -277,9 +313,10 @@ fun TapPointOverlay(
                         onSave(result)
                     }
                 },
+                shape = ExpressiveShapes.Cookie9,
                 colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    containerColor = colors.primary,
+                    contentColor = colors.onPrimary,
                 ),
             ) {
                 Icon(Icons.Default.Check, contentDescription = stringResource(R.string.save))

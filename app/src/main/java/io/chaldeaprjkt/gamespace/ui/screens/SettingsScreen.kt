@@ -11,29 +11,157 @@
 package io.chaldeaprjkt.gamespace.ui.screens
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.*
-import androidx.compose.foundation.layout.*
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.BatteryChargingFull
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.BrightnessAuto
+import androidx.compose.material.icons.rounded.Call
+import androidx.compose.material.icons.rounded.CenterFocusStrong
+import androidx.compose.material.icons.rounded.CleaningServices
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Dashboard
+import androidx.compose.material.icons.rounded.DoNotDisturbOn
+import androidx.compose.material.icons.rounded.Gamepad
+import androidx.compose.material.icons.rounded.Layers
+import androidx.compose.material.icons.rounded.Memory
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.Opacity
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.PhoneInTalk
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.RocketLaunch
+import androidx.compose.material.icons.rounded.ScreenLockPortrait
+import androidx.compose.material.icons.rounded.Screenshot
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.SportsEsports
+import androidx.compose.material.icons.rounded.TouchApp
+import androidx.compose.material.icons.rounded.Vibration
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathMeasure
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.chaldeaprjkt.gamespace.R
-import io.chaldeaprjkt.gamespace.ui.components.*
+import io.chaldeaprjkt.gamespace.ui.components.CookieActionRow
+import io.chaldeaprjkt.gamespace.ui.components.CookieSliderRow
+import io.chaldeaprjkt.gamespace.ui.components.CookieToggleRow
+import io.chaldeaprjkt.gamespace.ui.components.ExpressiveActionCard
+import io.chaldeaprjkt.gamespace.ui.components.GameAppIcon
+import io.chaldeaprjkt.gamespace.ui.components.GroupedColumn
+import io.chaldeaprjkt.gamespace.ui.components.MorphButton
+import io.chaldeaprjkt.gamespace.ui.components.SettingsChoiceDialog
+import io.chaldeaprjkt.gamespace.ui.components.SettingsHeading
+import io.chaldeaprjkt.gamespace.ui.components.SettingsNavigation
+import io.chaldeaprjkt.gamespace.ui.components.SettingsSection
+import io.chaldeaprjkt.gamespace.ui.components.ShapedIcon
+import io.chaldeaprjkt.gamespace.ui.components.TonalIconButton
+import io.chaldeaprjkt.gamespace.ui.components.pressScale
+import io.chaldeaprjkt.gamespace.ui.theme.ExpressiveShapes
+import io.chaldeaprjkt.gamespace.ui.theme.EyebrowTextStyle
+import io.chaldeaprjkt.gamespace.ui.theme.GameSpaceMotion
+import io.chaldeaprjkt.gamespace.ui.theme.GameSpaceTheme
+import io.chaldeaprjkt.gamespace.ui.theme.GameSpaceThemeMode
+import io.chaldeaprjkt.gamespace.ui.theme.WordmarkTextStyle
+import io.chaldeaprjkt.gamespace.ui.theme.rememberGameSpaceHaptics
+import io.chaldeaprjkt.gamespace.ui.viewmodel.RegisteredGame
 import io.chaldeaprjkt.gamespace.ui.viewmodel.SettingsViewModel
+import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 @Composable
 fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
@@ -43,125 +171,161 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
     val gamesScroll = rememberLazyListState()
     val settingsScroll = rememberLazyListState()
     val crosshairScroll = rememberLazyListState()
-    val listState =
-        when (tab) {
-            0 -> gamesScroll
-            1 -> settingsScroll
-            else -> crosshairScroll
-        }
-    val showTitle by remember(listState) { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
     val snackbar = remember { SnackbarHostState() }
-    val motion = MaterialTheme.motionScheme
-    val title =
-        stringResource(
-            when (tab) {
-                0 -> R.string.settings_title
-                1 -> R.string.in_game_preferences_title
-                else -> R.string.crosshair_settings_title
-            }
-        )
+    val haptics = rememberGameSpaceHaptics()
+    val colors = GameSpaceTheme.colors
+    var showLaunchAnimation by rememberSaveable { mutableStateOf(true) }
+
     val openPicker: (String) -> Unit = {
         viewModel.loadAvailableApps()
         picker = it
     }
+
     BackHandler(enabled = tab != 0 && picker == null && selectedGame == null) { tab = 0 }
+
     LaunchedEffect(viewModel.message) {
         viewModel.message?.let {
             snackbar.showSnackbar(it)
             viewModel.clearMessage()
         }
     }
+
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = colors.surface,
         contentWindowInsets = WindowInsets(0),
         topBar = {
-            TopAppBar(
-                title = {
-                    AnimatedVisibility(showTitle, enter = fadeIn(), exit = fadeOut()) {
-                        Text(title, style = MaterialTheme.typography.titleMediumEmphasized)
-                    }
+            BrandHeaderBar(
+                tab = tab,
+                onBack = { if (tab != 0) tab = 0 else onBack() },
+                onAddGame = {
+                    haptics.click()
+                    openPicker("games")
                 },
-                navigationIcon = {
-                    IconButton(onClick = { if (tab != 0) tab = 0 else onBack() }) {
-                        Icon(
-                            Icons.AutoMirrored.Rounded.ArrowBack,
-                            stringResource(R.string.action_back),
-                        )
-                    }
-                },
-                actions = {
-                    if (tab == 0) {
-                        FilledTonalIconButton(onClick = { openPicker("games") }) {
-                            Icon(Icons.Rounded.Add, stringResource(R.string.add_game))
-                        }
-                        Spacer(Modifier.width(12.dp))
-                    }
-                },
-                colors =
-                    TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface
-                    ),
             )
         },
-        bottomBar = { SettingsNavigation(tab, onSelect = { tab = it }) },
-        snackbarHost = { SnackbarHost(snackbar) },
+        snackbarHost = {
+            SnackbarHost(snackbar, Modifier.padding(bottom = 96.dp, start = 16.dp, end = 16.dp))
+        },
     ) { padding ->
-        Box(
-            // Keep the viewport behind the floating bar; reserve its height in each list instead.
-            Modifier.fillMaxSize()
-                .padding(top = padding.calculateTopPadding())
-                .consumeWindowInsets(PaddingValues(top = padding.calculateTopPadding()))
-                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
-            contentAlignment = Alignment.TopCenter,
-        ) {
+        Box(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
+            val dockSpace = 104.dp
             AnimatedContent(
                 targetState = tab,
-                modifier = Modifier.widthIn(max = 840.dp).fillMaxSize(),
                 transitionSpec = {
-                    (fadeIn(motion.defaultEffectsSpec()) +
-                        slideInHorizontally(motion.defaultSpatialSpec()) {
-                            if (targetState > initialState) it / 8 else -it / 8
-                        }) togetherWith fadeOut(motion.fastEffectsSpec())
+                    val direction = if (targetState > initialState) 1 else -1
+                    val easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
+                    (fadeIn(tween(240, delayMillis = 50, easing = easing)) +
+                            slideInHorizontally(tween(320, easing = easing)) {
+                                direction * (it / 10)
+                            })
+                        .togetherWith(
+                            fadeOut(tween(140, easing = easing)) +
+                                slideOutHorizontally(tween(260, easing = easing)) {
+                                    -direction * (it / 12)
+                                }
+                        )
+                        .using(SizeTransform(clip = false))
                 },
-                label = "settings_page",
-            ) { page ->
-                when (page) {
+                label = "gamespace_tab_content",
+            ) { currentTab ->
+                when (currentTab) {
                     0 ->
                         GamesPage(
-                            viewModel,
-                            gamesScroll,
-                            { openPicker("games") },
-                            { selectedGame = it },
-                            bottomPadding = padding.calculateBottomPadding(),
+                            viewModel = viewModel,
+                            listState = gamesScroll,
+                            onAdd = { openPicker("games") },
+                            onGame = { selectedGame = it },
+                            bottomPadding = dockSpace,
                         )
                     1 ->
                         OptionsPage(
-                            viewModel,
-                            settingsScroll,
-                            { openPicker("quick_start") },
-                            bottomPadding = padding.calculateBottomPadding(),
+                            viewModel = viewModel,
+                            listState = settingsScroll,
+                            onQuickStart = { openPicker("quick_start") },
+                            bottomPadding = dockSpace,
                         )
-                    else ->
-                        CrosshairScreen(
-                            viewModel,
-                            crosshairScroll,
-                            bottomPadding = padding.calculateBottomPadding(),
-                        )
+                    else -> CrosshairScreen(viewModel, crosshairScroll, dockSpace)
                 }
+            }
+            Box(Modifier.align(Alignment.BottomCenter)) {
+                SettingsNavigation(selected = tab, onSelect = { tab = it })
             }
         }
     }
-    if (picker != null) {
-        AppPickerSheet(
-            viewModel,
-            quickStart = picker == "quick_start",
-            onDismiss = { picker = null },
-        )
+
+    when (picker) {
+        "games" -> AppPickerSheet(viewModel, quickStart = false) { picker = null }
+        "quick_start" -> AppPickerSheet(viewModel, quickStart = true) { picker = null }
     }
-    selectedGame?.let { packageName ->
-        val game = viewModel.registeredGames.firstOrNull { it.packageName == packageName }
+
+    selectedGame?.let { pkg ->
+        val game = viewModel.registeredGames.firstOrNull { it.packageName == pkg }
         if (game != null) {
-            GameOptionsSheet(game, viewModel, onDismiss = { selectedGame = null })
+            GameOptionsSheet(game, viewModel) { selectedGame = null }
+        } else {
+            selectedGame = null
+        }
+    }
+
+    if (showLaunchAnimation) {
+        LunarisLaunchOverlay(onFinished = { showLaunchAnimation = false })
+    }
+}
+
+@Composable
+private fun BrandHeaderBar(
+    tab: Int,
+    onBack: () -> Unit,
+    onAddGame: () -> Unit,
+) {
+    val colors = GameSpaceTheme.colors
+    Row(
+        modifier =
+            Modifier.fillMaxWidth()
+                .statusBarsPadding()
+                .padding(horizontal = 20.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TonalIconButton(
+            icon = Icons.AutoMirrored.Rounded.ArrowBack,
+            contentDescription = stringResource(R.string.action_back),
+            onClick = onBack,
+            size = 40.dp,
+            iconSize = 20.dp,
+            tint = colors.onSurface,
+            containerColor = colors.surfaceContainerHigh,
+        )
+        Text(
+            text =
+                stringResource(
+                    when (tab) {
+                        0 -> R.string.settings_title
+                        1 -> R.string.settings_tab_settings
+                        else -> R.string.tile_crosshair
+                    }
+                ),
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.headlineSmallEmphasized,
+            color = colors.onSurface,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
+        )
+        AnimatedVisibility(
+            visible = tab == 0,
+            enter = fadeIn() + scaleIn(),
+            exit = fadeOut() + scaleOut(),
+        ) {
+            MorphButton(
+                onClick = onAddGame,
+                contentDescription = stringResource(R.string.add_game),
+                size = 44.dp,
+                icon = Icons.Rounded.Add,
+                container = colors.primary,
+                content = colors.onPrimary,
+                lobes = 9,
+            )
         }
     }
 }
@@ -174,143 +338,212 @@ private fun GamesPage(
     onGame: (String) -> Unit,
     bottomPadding: Dp,
 ) {
+    val colors = GameSpaceTheme.colors
+    val haptics = rememberGameSpaceHaptics()
+
     LazyColumn(
         state = listState,
         contentPadding =
-            PaddingValues(start = 20.dp, end = 20.dp, bottom = bottomPadding + 16.dp, top = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
+            PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = bottomPadding + 16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        item(key = "heading") {
-            SettingsHeading(
-                stringResource(R.string.settings_title),
-                stringResource(R.string.settings_library_subtitle),
+        item(key = "hero_summary") {
+            LibraryHeroCard(
+                totalGames = viewModel.registeredGames.size,
+                onAdd = onAdd,
             )
         }
-        item(key = "library") {
-            Surface(
-                shape = MaterialTheme.shapes.extraLarge,
-                color = MaterialTheme.colorScheme.primaryContainer,
-            ) {
-                Column(
-                    Modifier.fillMaxWidth().padding(24.dp),
-                    verticalArrangement = Arrangement.spacedBy(20.dp),
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(20.dp),
+
+        item(key = "auto_detect") {
+            GroupedColumn(count = 1) { _, shape ->
+                CookieToggleRow(
+                    icon = Icons.Rounded.AutoAwesome,
+                    title = stringResource(R.string.auto_game_detect_title),
+                    summary = stringResource(R.string.auto_game_detect_summary),
+                    checked = viewModel.autoGameDetect,
+                    onCheckedChange = viewModel::updateAutoGameDetect,
+                    shape = shape,
+                    index = 0,
+                )
+            }
+        }
+
+        when {
+            viewModel.gamesLoading -> {
+                item(key = "loading") {
+                    Box(
+                        Modifier.fillMaxWidth().padding(vertical = 36.dp),
+                        contentAlignment = Alignment.Center,
                     ) {
-                        GameEmblem(
-                            Icons.Rounded.SportsEsports,
-                            Modifier.size(80.dp),
-                            MaterialTheme.colorScheme.primary,
-                            MaterialTheme.colorScheme.onPrimary,
-                        )
-                        Column(
-                            Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            Text(
-                                stringResource(R.string.library_hero_title),
-                                style = MaterialTheme.typography.headlineSmallEmphasized,
-                            )
-                            Text(
-                                pluralStringResource(
-                                    R.plurals.library_game_count,
-                                    viewModel.registeredGames.size,
-                                    viewModel.registeredGames.size,
-                                ),
-                                style = MaterialTheme.typography.titleMedium,
-                            )
-                        }
-                    }
-                    Text(
-                        stringResource(R.string.library_hero_summary),
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
-                    Button(
-                        onClick = onAdd,
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                    ) {
-                        Icon(Icons.Rounded.Add, null)
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            stringResource(R.string.add_game),
-                            style = MaterialTheme.typography.titleMedium,
-                        )
+                        LoadingIndicator()
                     }
                 }
             }
-        }
-        item(key = "detection") {
-            Column(Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
-                Surface(shape = MaterialTheme.shapes.large) {
-                    SettingsToggle(
-                        stringResource(R.string.auto_game_detect_title),
-                        stringResource(R.string.auto_game_detect_summary),
-                        viewModel.autoGameDetect,
-                        viewModel::updateAutoGameDetect,
-                    )
-                }
-            }
-        }
-        if (viewModel.gamesLoading) {
-            item(key = "loading") {
-                Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
-                    LoadingIndicator()
-                }
-            }
-        } else if (viewModel.registeredGames.isEmpty()) {
-            item(key = "empty") {
-                Column(
-                    Modifier.fillMaxWidth().padding(vertical = 24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    GameEmblem(
-                        Icons.Rounded.Gamepad,
-                        Modifier.size(72.dp),
-                        MaterialTheme.colorScheme.tertiaryContainer,
-                        MaterialTheme.colorScheme.onTertiaryContainer,
-                    )
-                    Text(
-                        stringResource(R.string.library_empty_title),
-                        style = MaterialTheme.typography.titleLargeEmphasized,
-                    )
-                    Text(
-                        stringResource(R.string.library_empty_summary),
-                        textAlign = TextAlign.Center,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-        } else {
-            items(viewModel.registeredGames, key = { it.packageName }) { game ->
-                ExpressiveActionCard(onClick = { onGame(game.packageName) }) {
-                    Row(
-                        Modifier.fillMaxWidth().padding(16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+            viewModel.registeredGames.isEmpty() -> {
+                item(key = "empty") {
+                    Surface(
+                        shape = RoundedCornerShape(24.dp),
+                        color = colors.surfaceContainerHigh,
                     ) {
-                        GameAppIcon(game.icon, Modifier.size(56.dp))
                         Column(
-                            Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 32.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            Text(game.label, style = MaterialTheme.typography.titleMediumEmphasized)
+                            ShapedIcon(
+                                icon = Icons.Rounded.Gamepad,
+                                shape = ExpressiveShapes.Cookie9,
+                                container = colors.tertiaryContainer,
+                                content = colors.onTertiaryContainer,
+                                size = 72.dp,
+                                iconSize = 34.dp,
+                            )
                             Text(
-                                gameModeLabel(game.mode),
+                                text = stringResource(R.string.library_empty_title),
+                                style = MaterialTheme.typography.titleLargeEmphasized,
+                                color = colors.onSurface,
+                            )
+                            Text(
+                                text = stringResource(R.string.library_empty_summary),
+                                textAlign = TextAlign.Center,
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = colors.onSurfaceVariant,
                             )
-                        }
-                        FilledTonalIconButton(
-                            onClick = { viewModel.launchGame(game.packageName) }
-                        ) {
-                            Icon(Icons.Rounded.PlayArrow, stringResource(R.string.launch_game))
                         }
                     }
                 }
             }
+            else -> {
+                items(
+                    count = viewModel.registeredGames.size,
+                    key = { index -> viewModel.registeredGames[index].packageName },
+                ) { index ->
+                    val game = viewModel.registeredGames[index]
+                    GameDeckRow(
+                        game = game,
+                        shape = ExpressiveShapes.grouped(index, viewModel.registeredGames.size),
+                        onClick = {
+                            haptics.click()
+                            onGame(game.packageName)
+                        },
+                        onLaunch = {
+                            haptics.confirm()
+                            viewModel.launchGame(game.packageName)
+                        },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LibraryHeroCard(
+    totalGames: Int,
+    onAdd: () -> Unit,
+) {
+    val colors = GameSpaceTheme.colors
+    Surface(
+        onClick = onAdd,
+        shape = RoundedCornerShape(28.dp),
+        color = colors.primaryContainer,
+        contentColor = colors.onPrimaryContainer,
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                ShapedIcon(
+                    icon = Icons.Rounded.SportsEsports,
+                    shape = ExpressiveShapes.Cookie9,
+                    container = colors.primary,
+                    content = colors.onPrimary,
+                    size = 48.dp,
+                    iconSize = 24.dp,
+                )
+                Surface(
+                    shape = CircleShape,
+                    color = colors.surface.copy(alpha = 0.35f),
+                ) {
+                    Text(
+                        text = pluralStringResource(R.plurals.library_game_count, totalGames, totalGames),
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.onPrimaryContainer,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                }
+            }
+            Text(
+                text = stringResource(R.string.library_hero_title),
+                style = MaterialTheme.typography.headlineSmallEmphasized,
+            )
+            Text(
+                text = stringResource(R.string.library_hero_summary),
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.onPrimaryContainer.copy(alpha = 0.85f),
+            )
+        }
+    }
+}
+
+@Composable
+private fun GameDeckRow(
+    game: RegisteredGame,
+    shape: androidx.compose.ui.graphics.Shape,
+    onClick: () -> Unit,
+    onLaunch: () -> Unit,
+) {
+    val colors = GameSpaceTheme.colors
+    ExpressiveActionCard(
+        onClick = onClick,
+        shape = shape,
+        containerColor = colors.surfaceContainerHigh,
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            GameAppIcon(
+                icon = game.icon,
+                modifier = Modifier.size(50.dp),
+                shape = RoundedCornerShape(14.dp),
+            )
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = game.label,
+                    style = MaterialTheme.typography.titleMediumEmphasized,
+                    color = colors.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = gameModeLabel(game.mode),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.onSurfaceVariant,
+                    maxLines = 1,
+                )
+            }
+            MorphButton(
+                onClick = onLaunch,
+                contentDescription = stringResource(R.string.launch_game),
+                size = 42.dp,
+                icon = Icons.Rounded.PlayArrow,
+                container = colors.primaryContainer,
+                content = colors.onPrimaryContainer,
+                lobes = 9,
+            )
         }
     }
 }
@@ -322,7 +555,12 @@ private fun OptionsPage(
     onQuickStart: () -> Unit,
     bottomPadding: Dp,
 ) {
+    val colors = GameSpaceTheme.colors
+    val haptics = rememberGameSpaceHaptics()
     var choice by rememberSaveable { mutableStateOf<String?>(null) }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+    val normalizedQuery = searchQuery.trim()
+
     val calls =
         listOf(
             0 to stringResource(R.string.in_game_calls_no_action),
@@ -337,116 +575,211 @@ private fun OptionsPage(
             3 to stringResource(R.string.ringer_mode_no_change),
         )
     val quickStartCount = viewModel.quickStartApps.split(',').count { it.isNotBlank() }
-    LazyColumn(
-        state = listState,
-        contentPadding =
-            PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = bottomPadding + 8.dp),
-        verticalArrangement = Arrangement.spacedBy(28.dp),
-    ) {
-        item(key = "heading") {
-            SettingsHeading(
-                stringResource(R.string.in_game_preferences_title),
-                stringResource(R.string.settings_options_subtitle),
-            )
-        }
-        item(key = "notifications") {
-            SettingsGroup(
-                stringResource(R.string.settings_notifications),
-                Icons.Rounded.Notifications,
-            ) {
-                SettingsToggle(
-                    stringResource(R.string.auto_dnd_title),
-                    stringResource(R.string.auto_dnd_summary),
+
+    fun matches(vararg texts: String): Boolean {
+        if (normalizedQuery.isEmpty()) return true
+        return texts.any { it.contains(normalizedQuery, ignoreCase = true) }
+    }
+
+    val notificationRows = buildList<@Composable (Int, androidx.compose.ui.graphics.Shape) -> Unit> {
+        val t1 = stringResource(R.string.auto_dnd_title)
+        val s1 = stringResource(R.string.auto_dnd_summary)
+        if (matches(t1, s1)) {
+            add { idx, shape ->
+                CookieToggleRow(
+                    Icons.Rounded.DoNotDisturbOn,
+                    t1,
+                    s1,
                     viewModel.autoDnd,
                     viewModel::updateAutoDnd,
-                )
-                SettingsToggle(
-                    stringResource(R.string.call_overlay_enabled_title),
-                    stringResource(R.string.call_overlay_enabled_summary),
-                    viewModel.callOverlayEnabled,
-                    viewModel::updateCallOverlay,
-                )
-                SettingsAction(
-                    stringResource(R.string.in_game_calls_title),
-                    calls.firstOrNull { it.first == viewModel.callsMode }?.second,
-                ) {
-                    choice = "calls"
-                }
-                SettingsAction(
-                    stringResource(R.string.ringer_mode_title),
-                    ringers.firstOrNull { it.first == viewModel.ringerMode }?.second,
-                ) {
-                    choice = "ringer"
-                }
-                SettingsToggle(
-                    stringResource(R.string.danmaku_notification_mode_title),
-                    stringResource(R.string.danmaku_notification_mode_summary),
-                    viewModel.danmakuNotification,
-                    viewModel::updateDanmakuNotification,
+                    shape,
+                    idx,
                 )
             }
         }
-        item(key = "display") {
-            SettingsGroup(stringResource(R.string.settings_display), Icons.Rounded.TouchApp) {
-                SettingsToggle(
-                    stringResource(R.string.auto_brightness_disabled_title),
-                    stringResource(R.string.auto_brightness_disabled_summary),
+        val t2 = stringResource(R.string.call_overlay_enabled_title)
+        val s2 = stringResource(R.string.call_overlay_enabled_summary)
+        if (matches(t2, s2)) {
+            add { idx, shape ->
+                CookieToggleRow(
+                    Icons.Rounded.PhoneInTalk,
+                    t2,
+                    s2,
+                    viewModel.callOverlayEnabled,
+                    viewModel::updateCallOverlay,
+                    shape,
+                    idx,
+                )
+            }
+        }
+        val t3 = stringResource(R.string.in_game_calls_title)
+        val s3 = calls.firstOrNull { it.first == viewModel.callsMode }?.second
+        if (matches(t3, s3.orEmpty())) {
+            add { idx, shape ->
+                CookieActionRow(Icons.Rounded.Call, t3, s3, shape = shape, index = idx) {
+                    choice = "calls"
+                }
+            }
+        }
+        val t4 = stringResource(R.string.ringer_mode_title)
+        val s4 = ringers.firstOrNull { it.first == viewModel.ringerMode }?.second
+        if (matches(t4, s4.orEmpty())) {
+            add { idx, shape ->
+                CookieActionRow(
+                    Icons.Rounded.NotificationsActive,
+                    t4,
+                    s4,
+                    shape = shape,
+                    index = idx,
+                ) {
+                    choice = "ringer"
+                }
+            }
+        }
+        val t5 = stringResource(R.string.danmaku_notification_mode_title)
+        val s5 = stringResource(R.string.danmaku_notification_mode_summary)
+        if (matches(t5, s5)) {
+            add { idx, shape ->
+                CookieToggleRow(
+                    Icons.Rounded.Notifications,
+                    t5,
+                    s5,
+                    viewModel.danmakuNotification,
+                    viewModel::updateDanmakuNotification,
+                    shape,
+                    idx,
+                )
+            }
+        }
+    }
+
+    val displayRows = buildList<@Composable (Int, androidx.compose.ui.graphics.Shape) -> Unit> {
+        val t1 = stringResource(R.string.auto_brightness_disabled_title)
+        val s1 = stringResource(R.string.auto_brightness_disabled_summary)
+        if (matches(t1, s1)) {
+            add { idx, shape ->
+                CookieToggleRow(
+                    Icons.Rounded.BrightnessAuto,
+                    t1,
+                    s1,
                     viewModel.noAutoBrightness,
                     viewModel::updateNoAutoBrightness,
+                    shape,
+                    idx,
                 )
-                SettingsToggle(
-                    stringResource(R.string.stay_awake_title),
-                    stringResource(R.string.stay_awake_summary),
+            }
+        }
+        val t2 = stringResource(R.string.stay_awake_title)
+        val s2 = stringResource(R.string.stay_awake_summary)
+        if (matches(t2, s2)) {
+            add { idx, shape ->
+                CookieToggleRow(
+                    Icons.Rounded.Visibility,
+                    t2,
+                    s2,
                     viewModel.stayAwake,
                     viewModel::updateStayAwake,
+                    shape,
+                    idx,
                 )
-                SettingsToggle(
-                    stringResource(R.string.lock_gesture_title),
-                    stringResource(R.string.lock_gesture_summary),
+            }
+        }
+        val t3 = stringResource(R.string.lock_gesture_title)
+        val s3 = stringResource(R.string.lock_gesture_summary)
+        if (matches(t3, s3)) {
+            add { idx, shape ->
+                CookieToggleRow(
+                    Icons.Rounded.TouchApp,
+                    t3,
+                    s3,
                     viewModel.lockGesture,
                     viewModel::updateLockGesture,
+                    shape,
+                    idx,
                 )
-                SettingsToggle(
-                    stringResource(R.string.three_screenshot_disabled_title),
-                    stringResource(R.string.three_screenshot_disabled_summary),
+            }
+        }
+        val t4 = stringResource(R.string.three_screenshot_disabled_title)
+        val s4 = stringResource(R.string.three_screenshot_disabled_summary)
+        if (matches(t4, s4)) {
+            add { idx, shape ->
+                CookieToggleRow(
+                    Icons.Rounded.Screenshot,
+                    t4,
+                    s4,
                     viewModel.noThreeScreenshot,
                     viewModel::updateNoThreeScreenshot,
+                    shape,
+                    idx,
                 )
-                SettingsToggle(
-                    stringResource(R.string.double_tap_to_sleep_title),
-                    stringResource(R.string.double_tap_to_sleep_summary),
+            }
+        }
+        val t5 = stringResource(R.string.double_tap_to_sleep_title)
+        val s5 = stringResource(R.string.double_tap_to_sleep_summary)
+        if (matches(t5, s5)) {
+            add { idx, shape ->
+                CookieToggleRow(
+                    Icons.Rounded.ScreenLockPortrait,
+                    t5,
+                    s5,
                     viewModel.noDoubleTapToSleep,
                     viewModel::updateNoDoubleTapToSleep,
+                    shape,
+                    idx,
                 )
-                if (viewModel.hasVibrator) {
-                    SettingsToggle(
-                        stringResource(R.string.pulse_bass_haptics_disabled_title),
-                        stringResource(R.string.pulse_bass_haptics_disabled_summary),
+            }
+        }
+        if (viewModel.hasVibrator) {
+            val t6 = stringResource(R.string.pulse_bass_haptics_disabled_title)
+            val s6 = stringResource(R.string.pulse_bass_haptics_disabled_summary)
+            if (matches(t6, s6)) {
+                add { idx, shape ->
+                    CookieToggleRow(
+                        Icons.Rounded.Vibration,
+                        t6,
+                        s6,
                         viewModel.noPulseBassHaptics,
                         viewModel::updateNoPulseBassHaptics,
+                        shape,
+                        idx,
                     )
                 }
             }
         }
-        item(key = "sidebar") {
-            SettingsGroup(stringResource(R.string.settings_sidebar), Icons.Rounded.Dashboard) {
-                SettingsToggle(
-                    stringResource(R.string.music_player_enabled_title),
-                    stringResource(R.string.music_player_enabled_summary),
+    }
+
+    val sidebarRows = buildList<@Composable (Int, androidx.compose.ui.graphics.Shape) -> Unit> {
+        val t1 = stringResource(R.string.music_player_enabled_title)
+        val s1 = stringResource(R.string.music_player_enabled_summary)
+        if (matches(t1, s1)) {
+            add { idx, shape ->
+                CookieToggleRow(
+                    Icons.Rounded.MusicNote,
+                    t1,
+                    s1,
                     viewModel.musicPlayerEnabled,
                     viewModel::updateMusicPlayerEnabled,
+                    shape,
+                    idx,
                 )
-                SettingsAction(
-                    stringResource(R.string.quick_start_apps_title),
-                    pluralStringResource(
-                        R.plurals.quick_start_app_count,
-                        quickStartCount,
-                        quickStartCount,
-                    ),
-                    onQuickStart,
-                )
-                SettingsSlider(
-                    stringResource(R.string.icon_idle_opacity_title),
+            }
+        }
+        val t2 = stringResource(R.string.quick_start_apps_title)
+        val s2 =
+            pluralStringResource(R.plurals.quick_start_app_count, quickStartCount, quickStartCount)
+        if (matches(t2, s2)) {
+            add { idx, shape ->
+                CookieActionRow(Icons.Rounded.RocketLaunch, t2, s2, shape = shape, index = idx) {
+                    onQuickStart()
+                }
+            }
+        }
+        val t3 = stringResource(R.string.icon_idle_opacity_title)
+        if (matches(t3)) {
+            add { idx, shape ->
+                CookieSliderRow(
+                    Icons.Rounded.Opacity,
+                    t3,
                     viewModel.iconIdleAlpha,
                     stringResource(
                         R.string.settings_value_percent,
@@ -454,34 +787,157 @@ private fun OptionsPage(
                     ),
                     5f..100f,
                     viewModel::updateIconIdleAlpha,
+                    shape,
+                    idx,
                 )
             }
         }
-        item(key = "optimization") {
-            SettingsGroup(stringResource(R.string.game_optimization_title), Icons.Rounded.Bolt) {
-                SettingsToggle(
-                    stringResource(R.string.game_memory_management_title),
-                    stringResource(R.string.game_memory_management_summary),
+    }
+
+    val optimizationRows = buildList<@Composable (Int, androidx.compose.ui.graphics.Shape) -> Unit> {
+        val t1 = stringResource(R.string.game_memory_management_title)
+        val s1 = stringResource(R.string.game_memory_management_summary)
+        if (matches(t1, s1)) {
+            add { idx, shape ->
+                CookieToggleRow(
+                    Icons.Rounded.Memory,
+                    t1,
+                    s1,
                     viewModel.memoryManagement,
                     viewModel::updateMemoryManagement,
+                    shape,
+                    idx,
                 )
-                SettingsToggle(
-                    stringResource(R.string.game_cache_management_title),
-                    stringResource(R.string.game_cache_management_summary),
+            }
+        }
+        val t2 = stringResource(R.string.game_cache_management_title)
+        val s2 = stringResource(R.string.game_cache_management_summary)
+        if (matches(t2, s2)) {
+            add { idx, shape ->
+                CookieToggleRow(
+                    Icons.Rounded.CleaningServices,
+                    t2,
+                    s2,
                     viewModel.cacheManagement,
                     viewModel::updateCacheManagement,
+                    shape,
+                    idx,
                 )
-                if (viewModel.isBypassSupported) {
-                    SettingsToggle(
-                        stringResource(R.string.bypass_charge_enabled_title),
-                        stringResource(R.string.bypass_charge_enabled_summary),
+            }
+        }
+        if (viewModel.isBypassSupported) {
+            val t3 = stringResource(R.string.bypass_charge_enabled_title)
+            val s3 = stringResource(R.string.bypass_charge_enabled_summary)
+            if (matches(t3, s3)) {
+                add { idx, shape ->
+                    CookieToggleRow(
+                        Icons.Rounded.BatteryChargingFull,
+                        t3,
+                        s3,
                         viewModel.bypassChargeEnabled,
                         viewModel::updateBypassChargeEnabled,
+                        shape,
+                        idx,
                     )
                 }
             }
         }
     }
+
+    LazyColumn(
+        state = listState,
+        contentPadding =
+            PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = bottomPadding + 16.dp),
+        verticalArrangement = Arrangement.spacedBy(24.dp),
+    ) {
+        item(key = "heading") {
+            SettingsHeading(
+                title = stringResource(R.string.in_game_preferences_title),
+                subtitle = stringResource(R.string.settings_options_subtitle),
+            )
+        }
+        item(key = "search") {
+            SearchPillField(
+                query = searchQuery,
+                hint = stringResource(R.string.settings_search_hint),
+                onQueryChange = { searchQuery = it },
+            )
+        }
+        if (notificationRows.isNotEmpty()) {
+            item(key = "notifications") {
+                SettingsSection(
+                    title = stringResource(R.string.settings_notifications),
+                    icon = Icons.Rounded.Notifications,
+                    toneIndex = 1,
+                ) {
+                    GroupedColumn(count = notificationRows.size) { index, shape ->
+                        notificationRows[index](index, shape)
+                    }
+                }
+            }
+        }
+        if (displayRows.isNotEmpty()) {
+            item(key = "display") {
+                SettingsSection(
+                    title = stringResource(R.string.settings_display),
+                    icon = Icons.Rounded.TouchApp,
+                    toneIndex = 2,
+                ) {
+                    GroupedColumn(count = displayRows.size) { index, shape ->
+                        displayRows[index](index, shape)
+                    }
+                }
+            }
+        }
+        if (sidebarRows.isNotEmpty()) {
+            item(key = "sidebar") {
+                SettingsSection(
+                    title = stringResource(R.string.settings_sidebar),
+                    icon = Icons.Rounded.Dashboard,
+                    toneIndex = 3,
+                ) {
+                    GroupedColumn(count = sidebarRows.size) { index, shape ->
+                        sidebarRows[index](index, shape)
+                    }
+                }
+            }
+        }
+        if (optimizationRows.isNotEmpty()) {
+            item(key = "optimization") {
+                SettingsSection(
+                    title = stringResource(R.string.game_optimization_title),
+                    icon = Icons.Rounded.Bolt,
+                    toneIndex = 0,
+                ) {
+                    GroupedColumn(count = optimizationRows.size) { index, shape ->
+                        optimizationRows[index](index, shape)
+                    }
+                }
+            }
+        }
+        if (
+            notificationRows.isEmpty() &&
+                displayRows.isEmpty() &&
+                sidebarRows.isEmpty() &&
+                optimizationRows.isEmpty()
+        ) {
+            item(key = "empty_search") {
+                Surface(
+                    shape = ExpressiveShapes.diagonal(0, 24, 12),
+                    color = colors.surfaceContainer,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        text = stringResource(R.string.settings_search_empty),
+                        modifier = Modifier.padding(24.dp),
+                        textAlign = TextAlign.Center,
+                        color = colors.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+
     when (choice) {
         "calls" ->
             SettingsChoiceDialog(
@@ -505,6 +961,66 @@ private fun OptionsPage(
 }
 
 @Composable
+internal fun SearchPillField(
+    query: String,
+    hint: String,
+    onQueryChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = GameSpaceTheme.colors
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = CircleShape,
+        color = colors.surfaceContainerHigh,
+        border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.45f)),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Search,
+                contentDescription = null,
+                tint = colors.primary,
+                modifier = Modifier.size(20.dp),
+            )
+            Box(Modifier.weight(1f)) {
+                if (query.isEmpty()) {
+                    Text(
+                        text = hint,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                BasicTextField(
+                    value = query,
+                    onValueChange = onQueryChange,
+                    singleLine = true,
+                    textStyle =
+                        MaterialTheme.typography.bodyMedium.copy(color = colors.onSurface),
+                    cursorBrush = SolidColor(colors.primary),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            if (query.isNotEmpty()) {
+                Icon(
+                    imageVector = Icons.Rounded.Close,
+                    contentDescription = stringResource(R.string.search_clear),
+                    tint = colors.onSurfaceVariant,
+                    modifier =
+                        Modifier.size(20.dp)
+                            .clip(CircleShape)
+                            .clickable { onQueryChange("") },
+                )
+            }
+        }
+    }
+}
+
+@Composable
 internal fun gameModeLabel(mode: Int): String =
     stringResource(
         when (mode) {
@@ -513,3 +1029,310 @@ internal fun gameModeLabel(mode: Int): String =
             else -> R.string.game_mode_balanced
         }
     )
+
+internal fun gameModeIcon(mode: Int): ImageVector =
+    when (mode) {
+        2 -> Icons.Rounded.Speed
+        3 -> Icons.Rounded.BatteryChargingFull
+        else -> Icons.Rounded.Bolt
+    }
+
+@Composable
+private fun LunarisLaunchOverlay(onFinished: () -> Unit) {
+    val haptics = rememberGameSpaceHaptics()
+    val progress = remember { Animatable(0f) }
+
+    val bgSurface = Color.Black
+    val ribbonBase = Color(0xFFE9EDF3)
+    val onSurface = Color(0xFFF3F6FB)
+    val muted = Color(0xFF939FAD)
+    val glint = Color.White
+
+    LaunchedEffect(Unit) {
+        haptics.confirm()
+        progress.animateTo(
+            targetValue = 1f,
+            animationSpec = tween(durationMillis = 1500, easing = LinearEasing),
+        )
+        onFinished()
+    }
+
+    val easeOutCubic = remember { CubicBezierEasing(0.33f, 1f, 0.68f, 1f) }
+    val easeOutExpo = remember { CubicBezierEasing(0.16f, 1f, 0.3f, 1f) }
+    val easeInCubic = remember { CubicBezierEasing(0.32f, 0f, 0.67f, 0f) }
+
+    val p = progress.value
+    fun seg(start: Float, end: Float): Float = ((p - start) / (end - start)).coerceIn(0f, 1f)
+
+    // Concept A — Pure Monochrome OLED Pulse with silky specular text transition.
+    val exitT = easeInCubic.transform(seg(0.78f, 1.00f))
+    val overlayAlpha = 1f - exitT
+
+    val enterLogo = easeOutExpo.transform(seg(0.00f, 0.40f))
+    val logoAlpha =
+        (easeOutCubic.transform(seg(0.00f, 0.22f)) * (1f - easeInCubic.transform(seg(0.78f, 0.98f))))
+            .coerceIn(0f, 1f)
+    val logoScale = 0.88f + 0.12f * enterLogo + 0.05f * exitT
+    val logoShiftY = 10f * (1f - enterLogo) - 6f * exitT
+    val shadowAlpha = easeOutCubic.transform(seg(0.06f, 0.36f))
+
+    val sheenT = seg(0.24f, 0.68f)
+    val sheenAlpha =
+        if (sheenT in 0.01f..0.99f) {
+            kotlin.math.sin(sheenT * Math.PI).toFloat() * 0.95f
+        } else {
+            0f
+        }
+    val glowAlpha = (0.14f * easeOutCubic.transform(seg(0.04f, 0.36f)) + 0.045f * sheenAlpha) * (1f - exitT)
+
+    // Polished text transition:
+    // - 'Game Space' glides up, tightens tracking smoothly, and catches a soft left-to-right glint.
+    // - 'ALAI CLO' follows with gentle overlap (both words TOGETHER as one lockup — zero pop-in).
+    // - On exit, both drift softly upward, gently widen tracking, and fade to pure OLED black.
+    val titleIn = easeOutExpo.transform(seg(0.16f, 0.48f))
+    val titleOut = easeInCubic.transform(seg(0.72f, 0.92f))
+    val titleAlpha = (titleIn * (1f - titleOut)).coerceIn(0f, 1f)
+    val titleRise = 14f * (1f - titleIn) - 8f * titleOut
+    val titleTracking = 0.4f + 2.2f * (1f - titleIn) + 1.4f * titleOut
+
+    val subIn = easeOutExpo.transform(seg(0.22f, 0.54f))
+    val subOut = easeInCubic.transform(seg(0.72f, 0.92f))
+    val subAlpha = (subIn * (1f - subOut)).coerceIn(0f, 1f)
+    val subRise = 10f * (1f - subIn) - 6f * subOut
+    val subTracking = 3.6f + 2.4f * (1f - subIn) + 1.4f * subOut
+
+    val textSheenT = seg(0.30f, 0.72f)
+    val textSheenPos = -0.35f + 1.70f * textSheenT
+    val textSheenStrength =
+        if (textSheenT in 0.01f..0.99f) {
+            kotlin.math.sin(textSheenT * Math.PI).toFloat()
+        } else {
+            0f
+        }
+
+    fun sheenBrush(baseColor: Color, peakColor: Color, alpha: Float, strength: Float): Brush {
+        val base = baseColor.copy(alpha = alpha)
+        val peak =
+            androidx.compose.ui.graphics.lerp(
+                baseColor,
+                peakColor,
+                (0.78f * strength).coerceIn(0f, 1f),
+            ).copy(alpha = alpha)
+        val c0 = (textSheenPos - 0.22f).coerceIn(0f, 1f)
+        val c1 = textSheenPos.coerceIn(0f, 1f)
+        val c2 = (textSheenPos + 0.22f).coerceIn(0f, 1f)
+        return Brush.horizontalGradient(
+            colorStops =
+                if (strength > 0.02f && c2 > c0 + 0.01f) {
+                    arrayOf(
+                        0.0f to base,
+                        c0 to base,
+                        c1 to peak,
+                        c2 to base,
+                        1.0f to base,
+                    )
+                } else {
+                    arrayOf(0.0f to base, 1.0f to base)
+                }
+        )
+    }
+
+    val frontFullPath = remember { Path() }
+    val tailFullPath = remember { Path() }
+
+    Box(
+        modifier =
+            Modifier.fillMaxSize()
+                .graphicsLayer { alpha = overlayAlpha }
+                .background(bgSurface)
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = onFinished,
+                ),
+        contentAlignment = Alignment.Center,
+    ) {
+        // Pure OLED soft silver-white ambient halo behind the crest.
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            if (glowAlpha <= 0.002f) return@Canvas
+            val cx = size.width / 2f
+            val cy = size.height * 0.435f
+            val r = 175.dp.toPx()
+            drawCircle(
+                brush =
+                    Brush.radialGradient(
+                        0.00f to Color(0xFFE0E8F5).copy(alpha = glowAlpha),
+                        0.50f to Color(0xFFB3C2DA).copy(alpha = glowAlpha * 0.28f),
+                        1.00f to Color.Transparent,
+                        center = Offset(cx, cy),
+                        radius = r,
+                    ),
+                radius = r,
+                center = Offset(cx, cy),
+            )
+        }
+
+        Column(
+            modifier =
+                Modifier.fillMaxWidth()
+                    .offset(y = (-18).dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            // Isolated offscreen layer: genuine transparent crossing gap & clipped ceramic sheen.
+            Box(
+                modifier =
+                    Modifier.size(164.dp)
+                        .graphicsLayer {
+                            alpha = logoAlpha
+                            scaleX = logoScale
+                            scaleY = logoScale
+                            translationY = logoShiftY.dp.toPx()
+                            compositingStrategy = CompositingStrategy.Offscreen
+                        },
+                contentAlignment = Alignment.Center,
+            ) {
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    val h = size.minDimension * 0.72f
+                    val cx = size.width / 2f
+                    val cy = size.height / 2f
+                    fun rRect(nx: Float, ny: Float, r: Float): androidx.compose.ui.geometry.Rect =
+                        androidx.compose.ui.geometry.Rect(
+                            left = nx - r,
+                            top = ny - r,
+                            right = nx + r,
+                            bottom = ny + r,
+                        )
+
+                    frontFullPath.reset()
+                    frontFullPath.arcTo(rRect(0.0000f, -0.3247f, 0.1176f), -90.00f, -67.12f, true)
+                    frontFullPath.arcTo(rRect(-0.2809f, 0.3293f, 0.1131f), -157.12f, -140.67f, false)
+                    frontFullPath.arcTo(rRect(-0.0612f, 0.0013f, 0.3008f), 62.21f, -85.09f, false)
+                    frontFullPath.arcTo(rRect(0.0000f, -0.3247f, 0.1176f), -22.88f, -67.12f, false)
+                    frontFullPath.close()
+
+                    tailFullPath.reset()
+                    tailFullPath.moveTo(0.2642f, -0.0010f)
+                    tailFullPath.arcTo(rRect(0.2809f, 0.3293f, 0.1131f), -22.88f, 140.67f, false)
+                    tailFullPath.lineTo(0.0440f, 0.3322f)
+
+                    val strokeW = 0.1153f
+                    val gapW = 0.0351f
+
+                    withTransform({
+                        translate(left = cx, top = cy)
+                        scale(scaleX = h, scaleY = h, pivot = Offset.Zero)
+                    }) {
+                        drawPath(
+                            path = tailFullPath,
+                            color = ribbonBase,
+                            style = Stroke(width = strokeW, cap = StrokeCap.Butt, join = StrokeJoin.Round),
+                        )
+                        if (shadowAlpha > 0.005f) {
+                            val upperShadow =
+                                Brush.linearGradient(
+                                    0.00f to Color.Black.copy(alpha = 0.56f * shadowAlpha),
+                                    0.36f to Color.Black.copy(alpha = 0.25f * shadowAlpha),
+                                    0.74f to Color.Black.copy(alpha = 0.05f * shadowAlpha),
+                                    1.00f to Color.Transparent,
+                                    start = Offset(0.3087f, 0.0467f),
+                                    end = Offset(0.4082f, 0.3226f),
+                                )
+                            val lowerShadow =
+                                Brush.linearGradient(
+                                    0.00f to Color.Black.copy(alpha = 0.54f * shadowAlpha),
+                                    0.36f to Color.Black.copy(alpha = 0.23f * shadowAlpha),
+                                    0.74f to Color.Black.copy(alpha = 0.05f * shadowAlpha),
+                                    1.00f to Color.Transparent,
+                                    start = Offset(0.0961f, 0.3407f),
+                                    end = Offset(0.2770f, 0.4221f),
+                                )
+                            val sStyle = Stroke(width = strokeW, cap = StrokeCap.Butt, join = StrokeJoin.Round)
+                            drawPath(tailFullPath, upperShadow, style = sStyle, blendMode = BlendMode.SrcAtop)
+                            drawPath(tailFullPath, lowerShadow, style = sStyle, blendMode = BlendMode.SrcAtop)
+                        }
+
+                        drawPath(
+                            path = frontFullPath,
+                            color = Color.Black,
+                            style = Stroke(width = strokeW + gapW * 2f, join = StrokeJoin.Round),
+                            blendMode = BlendMode.Clear,
+                        )
+
+                        drawPath(
+                            path = frontFullPath,
+                            color = ribbonBase,
+                            style = Stroke(width = strokeW, join = StrokeJoin.Round),
+                        )
+                    }
+
+                    if (sheenAlpha > 0.01f) {
+                        val halfW = h * 0.70f
+                        val sx = cx + (sheenT - 0.5f) * h * 2.5f
+                        val band = halfW * 0.40f
+                        drawRect(
+                            brush =
+                                Brush.linearGradient(
+                                    0.00f to Color.Transparent,
+                                    0.40f to Color(0xFFF2F6FC).copy(alpha = sheenAlpha * 0.28f),
+                                    0.50f to glint.copy(alpha = sheenAlpha * 0.78f),
+                                    0.60f to Color(0xFFF2F6FC).copy(alpha = sheenAlpha * 0.28f),
+                                    1.00f to Color.Transparent,
+                                    start = Offset(sx - band, cy - halfW * 0.55f),
+                                    end = Offset(sx + band, cy + halfW * 0.55f),
+                                ),
+                            blendMode = BlendMode.SrcAtop,
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(22.dp))
+
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.settings_title),
+                    modifier =
+                        Modifier.graphicsLayer {
+                            translationY = titleRise.dp.toPx()
+                        },
+                    style =
+                        MaterialTheme.typography.headlineSmallEmphasized.copy(
+                            fontWeight = FontWeight.SemiBold,
+                            letterSpacing = titleTracking.sp,
+                            brush = sheenBrush(onSurface, glint, titleAlpha, textSheenStrength),
+                        ),
+                )
+                Row(
+                    modifier =
+                        Modifier.graphicsLayer {
+                            translationY = subRise.dp.toPx()
+                        },
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = "ALAI",
+                        style =
+                            EyebrowTextStyle.copy(
+                                fontWeight = FontWeight.SemiBold,
+                                letterSpacing = subTracking.sp,
+                                brush = sheenBrush(onSurface, glint, subAlpha * 0.94f, textSheenStrength),
+                            ),
+                    )
+                    Text(
+                        text = "CLO",
+                        style =
+                            EyebrowTextStyle.copy(
+                                fontWeight = FontWeight.Light,
+                                letterSpacing = subTracking.sp,
+                                brush = sheenBrush(muted, onSurface, subAlpha * 0.90f, textSheenStrength),
+                            ),
+                    )
+                }
+            }
+        }
+    }
+}

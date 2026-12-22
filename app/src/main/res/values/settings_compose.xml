@@ -36,6 +36,15 @@
     <string name="crosshair_position">Position</string>
     <string name="settings_value_dp">%1$d dp</string>
     <string name="settings_value_percent">%1$d%%</string>
+    <string name="settings_search_hint">Search controls, gestures, notifications…</string>
+    <string name="settings_search_empty">No matching settings</string>
+    <string name="library_crosshair_pill">Reticle</string>
+    <string name="crosshair_scope_hint">Drag anywhere inside the scope to shift aim offset</string>
+    <string name="crosshair_coordinates">Offset X %1$d · Y %2$d dp</string>
+    <string name="crosshair_status_active">Reticle live</string>
+    <string name="crosshair_status_standby">Standby</string>
+    <string name="overlay_incoming_call_eyebrow">INCOMING CALL</string>
+    <string name="overlay_mapper_hint">Tap to add key · Drag to place · Long press to remove</string>
     <plurals name="library_game_count">
         <item quantity="one">%d game</item>
         <item quantity="other">%d games</item>

@@ -63,6 +63,8 @@ import io.chaldeaprjkt.gamespace.gamebar.brightness.*
 import io.chaldeaprjkt.gamespace.gamebar.fps.*
 import io.chaldeaprjkt.gamespace.gamebar.mapper.MapperController
 import io.chaldeaprjkt.gamespace.gamebar.tiles.*
+import io.chaldeaprjkt.gamespace.ui.theme.GameSpaceTheme
+import io.chaldeaprjkt.gamespace.ui.theme.GameSpaceThemeMode
 import io.chaldeaprjkt.gamespace.utils.*
 import kotlin.math.roundToInt
 
@@ -143,11 +145,11 @@ internal class GameSidebar(
                         CompositionLocalProvider(
                             LocalOnBackPressedDispatcherOwner provides noOpBackDispatcherOwner,
                         ) {
-                            MaterialExpressiveTheme(
-                            colorScheme = if (isSystemInDarkTheme()) dynamicDarkColorScheme(context)
-                                else dynamicLightColorScheme(context),
-                            motionScheme = MotionScheme.expressive(),
-                        ) {
+                            GameSpaceTheme(
+                                themeMode = GameSpaceThemeMode.SYSTEM,
+                                frostedGlass = false,
+                                applySystemBars = false,
+                            ) {
                             val expanded = pillExpandedState.value
                             val apps = remember(expanded) {
                                 if (expanded) getQuickStartApps(context) else emptyList()
@@ -368,10 +370,10 @@ internal class GameSidebar(
                 repeatOnLifecycle(Lifecycle.State.STARTED) {
                     setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
                     setContent {
-                        MaterialExpressiveTheme(
-                            colorScheme = if (isSystemInDarkTheme()) dynamicDarkColorScheme(context)
-                                else dynamicLightColorScheme(context),
-                            motionScheme = MotionScheme.expressive(),
+                        GameSpaceTheme(
+                            themeMode = GameSpaceThemeMode.SYSTEM,
+                            frostedGlass = false,
+                            applySystemBars = false,
                         ) {
                             PanelContent {
                                 if (panelView === view) {
@@ -430,7 +432,7 @@ internal class GameSidebar(
                     .padding(8.dp),
                 contentAlignment = alignment,
             ) {
-                val panelMaxHeight = maxHeight
+                val panelMaxHeight = maxHeight.coerceAtMost(430.dp)
                 val showAppRail = apps.isNotEmpty() && maxWidth >= COMPACT_PANEL_WIDTH + APP_RAIL_SPACE
                 val widthAvailable = maxWidth - (if (showAppRail) APP_RAIL_SPACE else 0.dp)
                 val targetWidth = if (screen.isPerformanceDetail) DETAIL_PANEL_WIDTH else COMPACT_PANEL_WIDTH
@@ -611,10 +613,10 @@ internal class GameSidebar(
     }
 
     companion object {
-        private val COMPACT_PANEL_WIDTH = 348.dp
-        private val DETAIL_PANEL_WIDTH = 424.dp
-        private val APP_RAIL_SPACE = 62.dp
+        private val COMPACT_PANEL_WIDTH = 276.dp
+        private val DETAIL_PANEL_WIDTH = 304.dp
+        private val APP_RAIL_SPACE = 48.dp
         private const val IDLE_TIMEOUT_MS = 3000L
-        private const val PANEL_EXIT_DURATION_MS = 250
+        private const val PANEL_EXIT_DURATION_MS = 220
     }
 }

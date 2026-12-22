@@ -9,6 +9,7 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.horizontalScroll
@@ -37,6 +38,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.chaldeaprjkt.gamespace.R
 import io.chaldeaprjkt.gamespace.gamebar.fps.FpsInteractor
+import io.chaldeaprjkt.gamespace.ui.theme.ExpressiveShapes
+import io.chaldeaprjkt.gamespace.ui.theme.GameSpaceTheme
+import io.chaldeaprjkt.gamespace.ui.theme.TelemetryValueStyle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -445,14 +449,16 @@ private fun BatteryDetails(monitor: SessionPerformanceMonitor) {
 
 @Composable
 private fun DetailCard(content: @Composable ColumnScope.() -> Unit) {
+    val colors = GameSpaceTheme.colors
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = ExpressiveShapes.diagonal(0, 22, 12),
+        color = colors.surfaceContainerHigh,
+        border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.35f)),
     ) {
         Column(
-            modifier = Modifier.padding(11.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
             content = content,
         )
     }
@@ -465,30 +471,31 @@ private fun DetailHeading(title: String, modifier: Modifier = Modifier) {
 
 @Composable
 private fun DetailNote(note: String) {
-    Text(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(note, style = MaterialTheme.typography.bodySmall, color = GameSpaceTheme.colors.onSurfaceVariant)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DetailReadings(vararg readings: Pair<String, String>) {
+    val colors = GameSpaceTheme.colors
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val columns = if (maxWidth >= 215.dp * LocalDensity.current.fontScale) 2 else 1
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(5.dp),
-            verticalArrangement = Arrangement.spacedBy(5.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
             maxItemsInEachRow = columns,
         ) {
-            readings.forEach { (label, value) ->
+            readings.forEachIndexed { idx, (label, value) ->
                 Column(
                     Modifier
                         .weight(1f)
-                        .clip(MaterialTheme.shapes.medium)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-                        .padding(horizontal = 8.dp, vertical = 6.dp),
+                        .clip(ExpressiveShapes.diagonal(idx, 16, 8))
+                        .background(colors.surfaceContainerHighest)
+                        .padding(horizontal = 10.dp, vertical = 8.dp),
                 ) {
-                    Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(value, style = MaterialTheme.typography.titleSmall)
+                    Text(label, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                    Text(value, style = TelemetryValueStyle, color = colors.primary)
                 }
             }
         }

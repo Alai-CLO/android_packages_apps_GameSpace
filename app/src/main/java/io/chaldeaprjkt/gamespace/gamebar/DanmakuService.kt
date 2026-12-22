@@ -27,6 +27,8 @@ import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.PixelFormat
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Handler
 import android.os.Looper
 import android.os.RemoteException
@@ -68,9 +70,25 @@ class DanmakuService @Inject constructor(
     private lateinit var notificationListener: DanmakuServiceListener
 
     private val notificationOverlay = TextView(context).apply {
+        val density = context.resources.displayMetrics.density
         gravity = Gravity.CENTER
         maxLines = 2
         setTextColor(Color.WHITE)
+        textSize = 13f
+        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        setPadding(
+            (18 * density).toInt(),
+            (8 * density).toInt(),
+            (18 * density).toInt(),
+            (8 * density).toInt(),
+        )
+        background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = 999f
+            setColor(0xD814161D.toInt())
+            setStroke((1 * density).toInt().coerceAtLeast(1), 0x38FFFFFF)
+        }
+        elevation = 8 * density
         isFocusable = false
         isClickable = false
     }

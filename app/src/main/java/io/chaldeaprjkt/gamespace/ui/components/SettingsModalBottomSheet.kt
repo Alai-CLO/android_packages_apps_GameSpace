@@ -30,13 +30,14 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import io.chaldeaprjkt.gamespace.ui.theme.GameSpaceTheme
 
 @Composable
 internal fun SettingsModalBottomSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
     sheetState: SheetState = rememberModalBottomSheetState(),
-    containerColor: Color = BottomSheetDefaults.ContainerColor,
+    containerColor: Color = GameSpaceTheme.colors.surfaceContainerHigh,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val contentMotionScheme = MaterialTheme.motionScheme

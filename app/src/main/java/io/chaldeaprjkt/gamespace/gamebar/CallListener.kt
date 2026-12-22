@@ -64,6 +64,14 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.android.scopes.ServiceScoped
 import io.chaldeaprjkt.gamespace.R
 import io.chaldeaprjkt.gamespace.data.AppSettings
+import io.chaldeaprjkt.gamespace.ui.theme.ExpressiveShapes
+import io.chaldeaprjkt.gamespace.ui.theme.EyebrowTextStyle
+import io.chaldeaprjkt.gamespace.ui.theme.GameSpaceTheme
+import io.chaldeaprjkt.gamespace.ui.theme.GameSpaceThemeMode
+import io.chaldeaprjkt.gamespace.ui.theme.GlassTier
+import io.chaldeaprjkt.gamespace.ui.theme.danger
+import io.chaldeaprjkt.gamespace.ui.theme.gameSpaceGlass
+import io.chaldeaprjkt.gamespace.ui.theme.positive
 import io.chaldeaprjkt.gamespace.utils.dp as extDp
 import javax.inject.Inject
 import kotlinx.coroutines.delay
@@ -229,12 +237,10 @@ class CallListener @Inject constructor(
                         ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
                     )
                     setContent {
-                        val isDark = isSystemInDarkTheme()
-                        val scheme = if (isDark) dynamicDarkColorScheme(context)
-                                     else dynamicLightColorScheme(context)
-                        MaterialExpressiveTheme(
-                            colorScheme = scheme,
-                            motionScheme = MotionScheme.expressive(),
+                        GameSpaceTheme(
+                            themeMode = GameSpaceThemeMode.SYSTEM,
+                            frostedGlass = false,
+                            applySystemBars = false,
                         ) {
                             CallOverlay(
                                 callerName = callerName,
@@ -302,30 +308,27 @@ fun CallerTextCard(
     callerName: String,
     modifier: Modifier = Modifier
 ) {
+    val colors = GameSpaceTheme.colors
     Column(
         modifier = modifier
-            .shadow(6.dp, CircleShape)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.9f))
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f), CircleShape)
-            .widthIn(max = 180.dp)
+            .shadow(8.dp, CircleShape)
+            .gameSpaceGlass(shape = CircleShape, tier = GlassTier.OVERLAY)
+            .widthIn(max = 192.dp)
             .padding(horizontal = 22.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.Center
+        verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically)
     ) {
         Text(
+            text = stringResource(R.string.overlay_incoming_call_eyebrow),
+            style = EyebrowTextStyle,
+            color = colors.primary,
+        )
+        Text(
             text = callerName,
-            style = MaterialTheme.typography.bodyLarge,
+            style = MaterialTheme.typography.titleMedium,
             fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
+            color = colors.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
-        )
-        Spacer(modifier = Modifier.height(2.dp))
-        Text(
-            text = stringResource(R.string.incoming_call),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-            fontWeight = androidx.compose.ui.text.font.FontWeight.Medium
         )
     }
 }
@@ -448,14 +451,15 @@ fun CallOverlay(
             }
         }
 
+        val colors = GameSpaceTheme.colors
+        val capsuleShape = ExpressiveShapes.diagonal(0, 28, 18)
         Column(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.95f))
+                .shadow(10.dp, capsuleShape)
+                .gameSpaceGlass(shape = capsuleShape, tier = GlassTier.OVERLAY)
                 .padding(12.dp)
-                .shadow(8.dp, CircleShape)
         ) {
             IconButton(
                 onClick = {
@@ -464,21 +468,21 @@ fun CallOverlay(
                     isDismissing = true
                 },
                 modifier = Modifier
-                    .size(56.dp)
+                    .size(54.dp)
                     .scale(buttonScale)
-                    .clip(CircleShape)
-                    .background(Color(0xFFEF5350))
+                    .clip(ExpressiveShapes.Cookie8)
+                    .background(colors.danger)
             ) {
                 Icon(
                     imageVector = Icons.Filled.Close,
                     contentDescription = stringResource(R.string.cd_reject),
                     tint = Color.White.copy(alpha = pulseAlpha),
-                    modifier = Modifier.size(28.dp)
+                    modifier = Modifier.size(26.dp)
                 )
             }
 
             Box(
-                modifier = Modifier.size(56.dp),
+                modifier = Modifier.size(54.dp),
                 contentAlignment = Alignment.Center
             ) {
                 IconButton(
@@ -491,14 +495,14 @@ fun CallOverlay(
                         .fillMaxSize()
                         .graphicsLayer { alpha = acceptAlpha }
                         .scale(buttonScale)
-                        .clip(CircleShape)
-                        .background(Color(0xFF4CAF50))
+                        .clip(ExpressiveShapes.Cookie9)
+                        .background(colors.positive)
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Call,
                         contentDescription = stringResource(R.string.cd_accept),
                         tint = Color.White.copy(alpha = pulseAlpha),
-                        modifier = Modifier.size(28.dp)
+                        modifier = Modifier.size(26.dp)
                     )
                 }
 
@@ -513,7 +517,7 @@ fun CallOverlay(
                             .fillMaxSize()
                             .graphicsLayer { alpha = photoAlpha }
                             .scale(buttonScale)
-                            .clip(CircleShape)
+                            .clip(ExpressiveShapes.Cookie9)
                     ) {
                         Image(
                             bitmap = photo,
@@ -521,7 +525,7 @@ fun CallOverlay(
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .fillMaxSize()
-                                .clip(CircleShape)
+                                .clip(ExpressiveShapes.Cookie9)
                         )
                     }
                 }
@@ -529,9 +533,9 @@ fun CallOverlay(
 
             Box(
                 modifier = Modifier
-                    .size(32.dp)
+                    .size(34.dp)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                    .background(colors.surfaceContainerHigh)
                     .clickable {
                         isDismissing = true
                         onDismiss()
@@ -541,7 +545,7 @@ fun CallOverlay(
                 Icon(
                     imageVector = Icons.Filled.KeyboardArrowDown,
                     contentDescription = stringResource(R.string.cd_dismiss),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = colors.onSurfaceVariant,
                     modifier = Modifier.size(20.dp)
                 )
             }

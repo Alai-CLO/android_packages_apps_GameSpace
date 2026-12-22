@@ -10,32 +10,86 @@
 
 package io.chaldeaprjkt.gamespace.ui.screens
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Memory
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.chaldeaprjkt.gamespace.R
-import io.chaldeaprjkt.gamespace.ui.components.*
+import io.chaldeaprjkt.gamespace.ui.components.CookieActionRow
+import io.chaldeaprjkt.gamespace.ui.components.GameAppIcon
+import io.chaldeaprjkt.gamespace.ui.components.GroupedColumn
+import io.chaldeaprjkt.gamespace.ui.components.MorphButton
+import io.chaldeaprjkt.gamespace.ui.components.SettingsChoiceDialog
+import io.chaldeaprjkt.gamespace.ui.components.SettingsModalBottomSheet
+import io.chaldeaprjkt.gamespace.ui.components.SettingsSection
+import io.chaldeaprjkt.gamespace.ui.components.ShapedIcon
+import io.chaldeaprjkt.gamespace.ui.components.pressScale
+import io.chaldeaprjkt.gamespace.ui.theme.ExpressiveShapes
+import io.chaldeaprjkt.gamespace.ui.theme.GameSpaceMotion
+import io.chaldeaprjkt.gamespace.ui.theme.GameSpaceTheme
+import io.chaldeaprjkt.gamespace.ui.theme.rememberGameSpaceHaptics
 import io.chaldeaprjkt.gamespace.ui.viewmodel.RegisteredGame
 import io.chaldeaprjkt.gamespace.ui.viewmodel.SettingsViewModel
 import io.chaldeaprjkt.gamespace.utils.GameModeUtils
 
 @Composable
 fun AppPickerSheet(viewModel: SettingsViewModel, quickStart: Boolean, onDismiss: () -> Unit) {
+    val colors = GameSpaceTheme.colors
+    val haptics = rememberGameSpaceHaptics()
     var query by rememberSaveable { mutableStateOf("") }
     var selected by rememberSaveable {
         mutableStateOf(viewModel.quickStartApps.split(',').filter { it.isNotBlank() }.distinct())
@@ -48,38 +102,60 @@ fun AppPickerSheet(viewModel: SettingsViewModel, quickStart: Boolean, onDismiss:
                     it.packageName.contains(query.trim(), ignoreCase = true))
         }
     LaunchedEffect(Unit) { viewModel.loadAvailableApps() }
+
     SettingsModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
         Column(
-            Modifier.fillMaxWidth().fillMaxHeight(0.9f).imePadding(),
+            modifier = Modifier.fillMaxWidth().fillMaxHeight(0.88f),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text(
-                stringResource(
-                    if (quickStart) R.string.quick_start_apps_title else R.string.add_game
-                ),
-                Modifier.padding(horizontal = 24.dp),
-                style = MaterialTheme.typography.headlineSmallEmphasized,
-            )
-            OutlinedTextField(
-                value = query,
-                onValueChange = { query = it },
+            Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
-                label = { Text(stringResource(R.string.app_picker_search)) },
-                leadingIcon = { Icon(Icons.Rounded.Search, null) },
-                trailingIcon =
-                    if (query.isNotEmpty()) {
-                        {
-                            IconButton(onClick = { query = "" }) {
-                                Icon(Icons.Rounded.Close, stringResource(R.string.search_clear))
-                            }
-                        }
-                    } else null,
-                shape = MaterialTheme.shapes.extraLarge,
-                singleLine = true,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                ShapedIcon(
+                    icon = Icons.Rounded.Apps,
+                    shape = ExpressiveShapes.Cookie9,
+                    container = colors.primaryContainer,
+                    content = colors.onPrimaryContainer,
+                    size = 44.dp,
+                    iconSize = 22.dp,
+                )
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text =
+                            stringResource(
+                                if (quickStart) R.string.quick_start_apps_title
+                                else R.string.add_game
+                            ),
+                        style = MaterialTheme.typography.headlineSmallEmphasized,
+                        color = colors.onSurface,
+                    )
+                    if (quickStart) {
+                        Text(
+                            text =
+                                pluralStringResource(
+                                    R.plurals.quick_start_app_count,
+                                    selected.size,
+                                    selected.size,
+                                ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+
+            SearchPillField(
+                query = query,
+                hint = stringResource(R.string.app_picker_search),
+                onQueryChange = { query = it },
+                modifier = Modifier.padding(horizontal = 20.dp),
             )
+
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when {
                     viewModel.appsLoading ->
@@ -102,26 +178,29 @@ fun AppPickerSheet(viewModel: SettingsViewModel, quickStart: Boolean, onDismiss:
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
-                                stringResource(
-                                    if (query.isBlank()) R.string.app_picker_empty
-                                    else R.string.app_picker_no_results
-                                ),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                text =
+                                    stringResource(
+                                        if (query.isBlank()) R.string.app_picker_empty
+                                        else R.string.app_picker_no_results
+                                    ),
+                                color = colors.onSurfaceVariant,
                             )
                         }
                     else ->
                         LazyColumn(
-                            contentPadding = PaddingValues(horizontal = 16.dp),
+                            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 4.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
-                            items(apps, key = { it.packageName }) { app ->
+                            itemsIndexed(apps, key = { _, app -> app.packageName }) { index, app ->
                                 val checked = app.packageName in selected
+                                val rowShape = ExpressiveShapes.grouped(index, apps.size)
                                 val action =
                                     if (quickStart) {
                                         Modifier.toggleable(
-                                            checked,
+                                            value = checked,
                                             role = Role.Checkbox,
                                             onValueChange = { enabled ->
+                                                haptics.tick()
                                                 selected =
                                                     if (enabled) selected + app.packageName
                                                     else selected - app.packageName
@@ -129,61 +208,92 @@ fun AppPickerSheet(viewModel: SettingsViewModel, quickStart: Boolean, onDismiss:
                                         )
                                     } else {
                                         Modifier.clickable {
+                                            haptics.confirm()
                                             viewModel.registerGame(app.packageName)
                                             onDismiss()
                                         }
                                     }
                                 Surface(
-                                    shape = MaterialTheme.shapes.medium,
+                                    shape = rowShape,
                                     color =
-                                        if (quickStart && checked)
-                                            MaterialTheme.colorScheme.secondaryContainer
-                                        else MaterialTheme.colorScheme.surfaceBright,
+                                        if (quickStart && checked) colors.secondaryContainer
+                                        else colors.surfaceContainer,
+                                    border =
+                                        BorderStroke(
+                                            1.dp,
+                                            colors.outlineVariant.copy(alpha = 0.35f),
+                                        ),
                                 ) {
                                     Row(
-                                        Modifier.fillMaxWidth().then(action).padding(16.dp),
-                                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                        modifier = Modifier.fillMaxWidth().then(action).padding(14.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(14.dp),
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
-                                        GameAppIcon(app.icon, Modifier.size(48.dp))
-                                        Text(
-                                            app.label,
-                                            Modifier.weight(1f),
-                                            style = MaterialTheme.typography.titleMedium,
+                                        GameAppIcon(
+                                            icon = app.icon,
+                                            modifier = Modifier.size(46.dp),
+                                            shape = RoundedCornerShape(14.dp),
                                         )
-                                        if (quickStart) Checkbox(checked, onCheckedChange = null)
-                                        else Icon(Icons.Rounded.Add, null)
+                                        Column(Modifier.weight(1f)) {
+                                            Text(
+                                                text = app.label,
+                                                style = MaterialTheme.typography.titleMedium,
+                                                color = colors.onSurface,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                            Text(
+                                                text = app.packageName,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = colors.onSurfaceVariant,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                        }
+                                        if (quickStart) {
+                                            Checkbox(checked = checked, onCheckedChange = null)
+                                        } else {
+                                            ShapedIcon(
+                                                icon = Icons.Rounded.Add,
+                                                shape = ExpressiveShapes.Cookie9,
+                                                container = colors.primaryContainer,
+                                                content = colors.onPrimaryContainer,
+                                                size = 36.dp,
+                                                iconSize = 18.dp,
+                                            )
+                                        }
                                     }
                                 }
                             }
                         }
                 }
             }
+
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) }
+                TextButton(onClick = onDismiss) {
+                    Text(stringResource(android.R.string.cancel))
+                }
                 if (quickStart) {
                     Button(
                         onClick = {
+                            haptics.confirm()
                             viewModel.updateQuickStartApps(selected.joinToString(","))
                             onDismiss()
                         },
-                        modifier = Modifier.weight(1f).heightIn(min = 56.dp),
+                        shape = CircleShape,
+                        modifier = Modifier.weight(1f).heightIn(min = 52.dp),
                     ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(stringResource(R.string.save))
-                            Text(
-                                pluralStringResource(
-                                    R.plurals.quick_start_app_count,
-                                    selected.size,
-                                    selected.size,
-                                ),
-                                style = MaterialTheme.typography.labelSmall,
-                            )
-                        }
+                        Icon(Icons.Rounded.Check, contentDescription = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text =
+                                "${stringResource(R.string.save)} (${selected.size})",
+                            style = MaterialTheme.typography.titleMedium,
+                        )
                     }
                 }
             }
@@ -193,96 +303,190 @@ fun AppPickerSheet(viewModel: SettingsViewModel, quickStart: Boolean, onDismiss:
 
 @Composable
 fun GameOptionsSheet(game: RegisteredGame, viewModel: SettingsViewModel, onDismiss: () -> Unit) {
-    var modeDialog by rememberSaveable { mutableStateOf(false) }
+    val colors = GameSpaceTheme.colors
+    val haptics = rememberGameSpaceHaptics()
     var driverDialog by rememberSaveable { mutableStateOf(false) }
     var removeDialog by rememberSaveable { mutableStateOf(false) }
     var driver by
-        remember(game.packageName) {
-            mutableStateOf(viewModel.getAngleDriverChoice(game.packageName))
-        }
+        remember(game.packageName) { mutableStateOf(viewModel.getAngleDriverChoice(game.packageName)) }
     val hasAngle = remember(game.packageName) { viewModel.angleFeatureAvailable }
-    val modes = listOf(1 to gameModeLabel(1), 2 to gameModeLabel(2), 3 to gameModeLabel(3))
+    val modes = listOf(1, 2, 3)
     val drivers =
         listOf(
             GameModeUtils.DRIVER_CHOICE_DEFAULT to stringResource(R.string.game_driver_default),
             GameModeUtils.DRIVER_CHOICE_ANGLE to stringResource(R.string.game_driver_angle),
             GameModeUtils.DRIVER_CHOICE_NATIVE to stringResource(R.string.game_driver_native),
         )
+
     SettingsModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
         Column(
-            Modifier.fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(24.dp),
+            modifier =
+                Modifier.fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(start = 22.dp, end = 22.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(20.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                GameAppIcon(game.icon, Modifier.size(72.dp))
+                GameAppIcon(
+                    icon = game.icon,
+                    modifier = Modifier.size(68.dp),
+                    shape = RoundedCornerShape(20.dp),
+                )
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(game.label, style = MaterialTheme.typography.headlineSmallEmphasized)
                     Text(
-                        stringResource(R.string.game_options_title),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        text = game.label,
+                        style = MaterialTheme.typography.headlineSmallEmphasized,
+                        color = colors.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = game.packageName,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
-            }
-            Button(
-                onClick = {
-                    viewModel.launchGame(game.packageName)
-                    onDismiss()
-                },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-            ) {
-                Icon(Icons.Rounded.PlayArrow, null)
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    stringResource(R.string.launch_game),
-                    style = MaterialTheme.typography.titleMedium,
+                MorphButton(
+                    onClick = {
+                        haptics.confirm()
+                        viewModel.launchGame(game.packageName)
+                        onDismiss()
+                    },
+                    contentDescription = stringResource(R.string.launch_game),
+                    size = 54.dp,
+                    icon = Icons.Rounded.PlayArrow,
+                    container = colors.primary,
+                    content = colors.onPrimary,
+                    lobes = 9,
                 )
             }
-            SettingsGroup(stringResource(R.string.game_options_title), Icons.Rounded.Tune) {
-                SettingsAction(
-                    stringResource(R.string.per_app_mode_title),
-                    gameModeLabel(game.mode),
+
+            SettingsSection(
+                title = stringResource(R.string.per_app_mode_title),
+                icon = Icons.Rounded.Tune,
+                toneIndex = 0,
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    modeDialog = true
+                    modes.forEachIndexed { idx, mode ->
+                        val selected = game.mode == mode
+                        val shape =
+                            when (mode) {
+                                2 -> ExpressiveShapes.Burst8
+                                3 -> ExpressiveShapes.Cookie8
+                                else -> ExpressiveShapes.Clover4
+                            }
+                        val bg by
+                            animateColorAsState(
+                                targetValue =
+                                    if (selected) colors.primaryContainer
+                                    else colors.surfaceContainer,
+                                animationSpec = GameSpaceMotion.fastEffects(),
+                                label = "sheet_mode_bg",
+                            )
+                        val fg by
+                            animateColorAsState(
+                                targetValue =
+                                    if (selected) colors.onPrimaryContainer else colors.onSurface,
+                                animationSpec = GameSpaceMotion.fastEffects(),
+                                label = "sheet_mode_fg",
+                            )
+                        val interaction = remember { MutableInteractionSource() }
+                        Surface(
+                            onClick = {
+                                haptics.tick()
+                                viewModel.updateGameMode(game.packageName, mode)
+                            },
+                            modifier = Modifier.weight(1f).pressScale(interaction),
+                            interactionSource = interaction,
+                            shape = ExpressiveShapes.diagonal(idx, 24, 12),
+                            color = bg,
+                            contentColor = fg,
+                            border =
+                                BorderStroke(
+                                    width = if (selected) 1.5.dp else 1.dp,
+                                    color =
+                                        if (selected) colors.primary
+                                        else colors.outlineVariant.copy(alpha = 0.4f),
+                                ),
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(vertical = 14.dp, horizontal = 8.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                ShapedIcon(
+                                    icon = gameModeIcon(mode),
+                                    shape = shape,
+                                    container =
+                                        if (selected) colors.primary else colors.surfaceContainerHigh,
+                                    content =
+                                        if (selected) colors.onPrimary else colors.onSurfaceVariant,
+                                    size = 40.dp,
+                                    iconSize = 20.dp,
+                                )
+                                Text(
+                                    text = gameModeLabel(mode),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                    }
                 }
-                if (hasAngle) {
-                    SettingsAction(
-                        stringResource(R.string.per_app_angle_title),
-                        drivers.firstOrNull { it.first == driver }?.second,
+            }
+
+            if (hasAngle) {
+                GroupedColumn(count = 1) { _, shape ->
+                    CookieActionRow(
+                        icon = Icons.Rounded.Memory,
+                        title = stringResource(R.string.per_app_angle_title),
+                        summary = drivers.firstOrNull { it.first == driver }?.second,
+                        shape = shape,
+                        index = 1,
                     ) {
                         driverDialog = true
                     }
                 }
             }
-            TextButton(
-                onClick = { removeDialog = true },
+
+            Surface(
+                onClick = {
+                    haptics.reject()
+                    removeDialog = true
+                },
+                shape = CircleShape,
+                color = colors.errorContainer.copy(alpha = 0.7f),
+                contentColor = colors.onErrorContainer,
                 modifier = Modifier.fillMaxWidth(),
-                colors =
-                    ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
             ) {
-                Icon(Icons.Rounded.DeleteOutline, null)
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.game_remove_title))
+                Row(
+                    modifier = Modifier.padding(vertical = 14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(Icons.Rounded.DeleteOutline, contentDescription = null)
+                    Text(
+                        text = stringResource(R.string.game_remove_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
             }
         }
     }
-    if (modeDialog) {
-        SettingsChoiceDialog(
-            stringResource(R.string.per_app_mode_title),
-            modes,
-            game.mode,
-            { viewModel.updateGameMode(game.packageName, it) },
-        ) {
-            modeDialog = false
-        }
-    }
+
     if (driverDialog) {
         SettingsChoiceDialog(
             stringResource(R.string.per_app_angle_title),
@@ -296,6 +500,7 @@ fun GameOptionsSheet(game: RegisteredGame, viewModel: SettingsViewModel, onDismi
             driverDialog = false
         }
     }
+
     if (removeDialog) {
         AlertDialog(
             onDismissRequest = { removeDialog = false },
@@ -308,10 +513,7 @@ fun GameOptionsSheet(game: RegisteredGame, viewModel: SettingsViewModel, onDismi
                         viewModel.unregisterGame(game.packageName)
                         onDismiss()
                     },
-                    colors =
-                        ButtonDefaults.textButtonColors(
-                            contentColor = MaterialTheme.colorScheme.error
-                        ),
+                    colors = ButtonDefaults.textButtonColors(contentColor = colors.error),
                 ) {
                     Text(stringResource(R.string.game_remove_action))
                 }
