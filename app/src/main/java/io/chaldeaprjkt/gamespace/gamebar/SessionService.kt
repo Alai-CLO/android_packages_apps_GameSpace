@@ -272,11 +272,7 @@ class SessionService : Hilt_SessionService() {
     private fun applyGameModeConfig(app: String) {
         val userGame = settings.userGames.firstOrNull { it.packageName == app }
         val preferred = userGame?.mode ?: GameModeUtils.defaultPreferredMode
-        
-        val availableModes = gameManager.getAvailableGameModes(app)
-        if (availableModes.contains(preferred)) {
-            gameManager.setGameMode(app, preferred)
-        }
+        gameManager.setGameMode(app, preferred)
         val activeMode = gameManager.getGameMode(app)
         gameModeUtils.activeGame = UserGame(app, activeMode)
         gameModeUtils.setPerformanceBoost(activeMode == GameManager.GAME_MODE_PERFORMANCE)
