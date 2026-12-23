@@ -37,6 +37,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.AspectRatio
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Memory
@@ -323,7 +324,11 @@ fun GameOptionsSheet(
     var driverDialog by rememberSaveable { mutableStateOf(false) }
     var removeDialog by rememberSaveable { mutableStateOf(false) }
     var driver by
-        remember(game.packageName) { mutableStateOf(viewModel.getAngleDriverChoice(game.packageName)) }
+        remember(game.packageName) {
+            mutableStateOf(viewModel.getAngleDriverChoice(game.packageName))
+        }
+    var lowResolution by
+        remember(game.packageName) { mutableStateOf(viewModel.isLowResolution(game.packageName)) }
     val hasAngle = remember(game.packageName) { viewModel.angleFeatureAvailable }
     val modes = listOf(1, 2, 3)
     val drivers =
@@ -462,27 +467,51 @@ fun GameOptionsSheet(
                 }
             }
 
-            if (hasAngle) {
-                GroupedColumn(count = 1) { _, shape ->
-                    CookieActionRow(
-                        icon = Icons.Rounded.Memory,
-                        title = stringResource(R.string.per_app_angle_title),
-                        summary = drivers.firstOrNull { it.first == driver }?.second,
+            val sheetRows = buildList<@Composable (Int, androidx.compose.ui.graphics.Shape) -> Unit> {
+                add { idx, shape ->
+                    CookieToggleRow(
+                        icon = Icons.Rounded.AspectRatio,
+                        title = stringResource(R.string.low_resolution_title),
+                        summary = stringResource(R.string.low_resolution_summary),
+                        checked = lowResolution,
+                        onCheckedChange = {
+                            viewModel.updateLowResolution(game.packageName, it)
+                            lowResolution = it
+                        },
                         shape = shape,
-                        index = 1,
-                    ) {
-                        driverDialog = true
+                        index = idx,
+                    )
+                }
+                if (hasAngle) {
+                    add { idx, shape ->
+                        CookieActionRow(
+                            icon = Icons.Rounded.Memory,
+                            title = stringResource(R.string.per_app_angle_title),
+                            summary = drivers.firstOrNull { it.first == driver }?.second,
+                            shape = shape,
+                            index = idx,
+                        ) {
+                            driverDialog = true
+                        }
                     }
                 }
                 if (hasVulkanDrivers) {
-                    SettingsAction(
-                        stringResource(R.string.vulkan_driver_title),
-                        currentVulkanDriver.second,
-                    ) {
-                        if (viewModel.vulkanDrivers.isEmpty()) onManageDrivers()
-                        else vulkanDialog = true
+                    add { idx, shape ->
+                        CookieActionRow(
+                            icon = Icons.Rounded.Tune,
+                            title = stringResource(R.string.vulkan_driver_title),
+                            summary = currentVulkanDriver.second,
+                            shape = shape,
+                            index = idx,
+                        ) {
+                            if (viewModel.vulkanDrivers.isEmpty()) onManageDrivers()
+                            else vulkanDialog = true
+                        }
                     }
                 }
+            }
+            GroupedColumn(count = sheetRows.size) { idx, shape ->
+                sheetRows[idx](idx, shape)
             }
 
             Surface(
