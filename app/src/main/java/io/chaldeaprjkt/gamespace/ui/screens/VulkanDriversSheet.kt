@@ -66,7 +66,7 @@ fun VulkanDriversSheet(viewModel: SettingsViewModel, onDismiss: () -> Unit) {
                 )
             }
             if (viewModel.vulkanDrivers.isNotEmpty()) {
-                SettingsGroup(
+                SettingsSection(
                     stringResource(R.string.vulkan_drivers_imported),
                     Icons.Rounded.Memory,
                 ) {

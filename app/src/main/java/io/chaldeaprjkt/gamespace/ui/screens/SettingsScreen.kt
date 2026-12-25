@@ -897,31 +897,59 @@ private fun OptionsPage(
                     shape,
                     idx,
                 )
-                SettingsToggle(
-                    stringResource(R.string.stop_recording_on_exit_title),
-                    stringResource(R.string.stop_recording_on_exit_summary),
+            }
+        }
+        val tsr = stringResource(R.string.stop_recording_on_exit_title)
+        val ssr = stringResource(R.string.stop_recording_on_exit_summary)
+        if (matches(tsr, ssr)) {
+            add { idx, shape ->
+                CookieToggleRow(
+                    Icons.Rounded.Timer,
+                    tsr,
+                    ssr,
                     viewModel.stopRecordingOnExit,
                     viewModel::updateStopRecordingOnExit,
+                    shape,
+                    idx,
                 )
-                SettingsToggle(
-                    stringResource(R.string.heat_warning_title),
-                    stringResource(R.string.heat_warning_summary),
+            }
+        }
+        val thw = stringResource(R.string.heat_warning_title)
+        val shw = stringResource(R.string.heat_warning_summary)
+        if (matches(thw, shw)) {
+            add { idx, shape ->
+                CookieToggleRow(
+                    Icons.Rounded.NotificationsActive,
+                    thw,
+                    shw,
                     viewModel.heatWarning,
                     viewModel::updateHeatWarning,
+                    shape,
+                    idx,
                 )
-                if (viewModel.heatWarning) {
-                    SettingsSlider(
+            }
+            if (viewModel.heatWarning) {
+                add { idx, shape ->
+                    CookieSliderRow(
+                        Icons.Rounded.Speed,
                         stringResource(R.string.heat_warning_temp_title),
                         viewModel.heatWarningTemp.toFloat(),
                         stringResource(R.string.heat_warning_temp_entry, viewModel.heatWarningTemp),
                         40f..55f,
                         { viewModel.updateHeatWarningTemp(it.roundToInt()) },
+                        shape,
+                        idx,
                     )
-                    SettingsToggle(
+                }
+                add { idx, shape ->
+                    CookieToggleRow(
+                        Icons.Rounded.BatteryChargingFull,
                         stringResource(R.string.heat_battery_mode_title),
                         stringResource(R.string.heat_battery_mode_summary),
                         viewModel.heatBatteryMode,
                         viewModel::updateHeatBatteryMode,
+                        shape,
+                        idx,
                     )
                 }
             }

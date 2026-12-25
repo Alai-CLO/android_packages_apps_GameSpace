@@ -71,6 +71,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.chaldeaprjkt.gamespace.R
 import io.chaldeaprjkt.gamespace.ui.components.CookieActionRow
+import io.chaldeaprjkt.gamespace.ui.components.CookieToggleRow
 import io.chaldeaprjkt.gamespace.ui.components.GameAppIcon
 import io.chaldeaprjkt.gamespace.ui.components.GroupedColumn
 import io.chaldeaprjkt.gamespace.ui.components.MorphButton
