@@ -218,6 +218,7 @@ class SessionService : Hilt_SessionService() {
         musicController.unregister()
 
         sidebar.onGameLeave()
+        gameModeUtils.setPerformanceBoost(false)
         session.unregister()
         callListener.destroy()
         restoreAutoDnd()
@@ -252,7 +253,9 @@ class SessionService : Hilt_SessionService() {
         if (availableModes.contains(preferred)) {
             gameManager.setGameMode(app, preferred)
         }
-        gameModeUtils.activeGame = UserGame(app, gameManager.getGameMode(app))
+        val activeMode = gameManager.getGameMode(app)
+        gameModeUtils.activeGame = UserGame(app, activeMode)
+        gameModeUtils.setPerformanceBoost(activeMode == GameManager.GAME_MODE_PERFORMANCE)
     }
 
     override fun onDestroy() {

@@ -21,9 +21,11 @@ import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.os.IDeviceIdleController
+import android.os.IPowerManager
 import android.os.RemoteException
 import android.os.ServiceManager
 import android.provider.Settings
+import android.util.Log
 import io.chaldeaprjkt.gamespace.R
 import io.chaldeaprjkt.gamespace.data.GameConfig
 import io.chaldeaprjkt.gamespace.data.GameConfig.Companion.asConfig
@@ -34,6 +36,7 @@ import javax.inject.Inject
 class GameModeUtils @Inject constructor(private val context: Context) {
 
     private var manager: GameManager? = null
+    private var performanceBoostActive = false
     var activeGame: UserGame? = null
 
     fun bind(manager: GameManager) {
@@ -41,7 +44,23 @@ class GameModeUtils @Inject constructor(private val context: Context) {
     }
 
     fun unbind() {
+        setPerformanceBoost(false)
         manager = null
+    }
+
+    fun setPerformanceBoost(enabled: Boolean) {
+        if (performanceBoostActive == enabled) return
+        val powerManager = IPowerManager.Stub.asInterface(
+            ServiceManager.getService(Context.POWER_SERVICE)
+        ) ?: return
+        try {
+            powerManager.setPowerMode(MODE_FIXED_PERFORMANCE, enabled)
+            performanceBoostActive = enabled
+        } catch (e: RemoteException) {
+            Log.w(TAG, "Failed to set performance power mode=$enabled", e)
+        } catch (e: SecurityException) {
+            Log.w(TAG, "Missing permission to set performance power mode", e)
+        }
     }
 
     fun setIntervention(packageName: String, modeData: List<GameConfig>? = null) {
@@ -60,6 +79,7 @@ class GameModeUtils @Inject constructor(private val context: Context) {
         val packageName = activeGame?.packageName ?: return
         manager?.setGameMode(packageName, mode)
         activeGame = setGameModeFor(packageName, systemSettings, mode)
+        setPerformanceBoost(mode == GameManager.GAME_MODE_PERFORMANCE)
     }
 
     fun setGameModeFor(packageName: String, systemSettings: SystemSettings, mode: Int): UserGame {
@@ -147,6 +167,8 @@ class GameModeUtils @Inject constructor(private val context: Context) {
         )
 
     companion object {
+        private const val TAG = "GameModeUtils"
+        private const val MODE_FIXED_PERFORMANCE = 3
         const val defaultPreferredMode = GameManager.GAME_MODE_STANDARD
         const val ACTION_ANGLE_FOR_ANDROID = "android.app.action.ANGLE_FOR_ANDROID"
         private const val DRIVER_SELECTION_PACKAGES = "angle_gl_driver_selection_pkgs"
