@@ -28,7 +28,6 @@ import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
 import android.os.Handler
 import android.os.Looper
 import android.os.RemoteException
@@ -76,19 +75,15 @@ class DanmakuService @Inject constructor(
         setTextColor(Color.WHITE)
         textSize = 13f
         typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        setShadowLayer(4f * density, 0f, 1.5f * density, 0xCC000000.toInt())
         setPadding(
-            (18 * density).toInt(),
-            (8 * density).toInt(),
-            (18 * density).toInt(),
-            (8 * density).toInt(),
+            (12 * density).toInt(),
+            (4 * density).toInt(),
+            (12 * density).toInt(),
+            (4 * density).toInt(),
         )
-        background = GradientDrawable().apply {
-            shape = GradientDrawable.RECTANGLE
-            cornerRadius = 999f
-            setColor(0xD814161D.toInt())
-            setStroke((1 * density).toInt().coerceAtLeast(1), 0x38FFFFFF)
-        }
-        elevation = 8 * density
+        background = null
+        elevation = 0f
         isFocusable = false
         isClickable = false
     }
