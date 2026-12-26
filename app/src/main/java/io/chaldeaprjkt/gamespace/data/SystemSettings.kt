@@ -19,13 +19,12 @@ package io.chaldeaprjkt.gamespace.data
 import android.annotation.SuppressLint
 import android.content.Context
 import android.os.PowerManager
+import android.os.ServiceManager
 import android.os.UserHandle
 import android.provider.Settings
 import io.chaldeaprjkt.gamespace.utils.GameModeUtils
+import vendor.lineage.livedisplay.ISunlightEnhancement
 import javax.inject.Inject
-
-import lineageos.hardware.LiveDisplayManager
-import lineageos.providers.LineageSettings
 
 class SystemSettings @Inject constructor(
     private val context: Context,
@@ -35,7 +34,7 @@ class SystemSettings @Inject constructor(
     private val resolver = context.contentResolver
 
     private val doubleTapToSleepDefault = context.resources.getBoolean(
-        org.lineageos.platform.internal.R.bool.config_dt2sGestureEnabledByDefault
+        com.android.internal.R.bool.config_dt2sGestureEnabledByDefault
     ).toInt()
 
     private val wakelock = (context.getSystemService(Context.POWER_SERVICE) as PowerManager)
@@ -84,28 +83,33 @@ class SystemSettings @Inject constructor(
         }
 
     var highTouchPollingRate
-        get() = LineageSettings.System.getIntForUser(
-            resolver, LineageSettings.System.HIGH_TOUCH_POLLING_RATE_ENABLE, 0,
+        get() = Settings.System.getIntForUser(
+            resolver, Settings.System.HIGH_TOUCH_POLLING_RATE_ENABLE, 0,
             UserHandle.USER_CURRENT
         ) == 1
         set(value) {
-            LineageSettings.System.putIntForUser(
-                resolver, LineageSettings.System.HIGH_TOUCH_POLLING_RATE_ENABLE,
+            Settings.System.putIntForUser(
+                resolver, Settings.System.HIGH_TOUCH_POLLING_RATE_ENABLE,
                 value.toInt(), UserHandle.USER_CURRENT
             )
         }
 
-    private val liveDisplay by lazy { runCatching { LiveDisplayManager.getInstance(context) }.getOrNull() }
+    private val sunlightEnhancement: ISunlightEnhancement? by lazy {
+        runCatching {
+            val fqName = "${ISunlightEnhancement.DESCRIPTOR}/default"
+            if (ServiceManager.isDeclared(fqName)) {
+                ISunlightEnhancement.Stub.asInterface(ServiceManager.checkService(fqName))
+            } else null
+        }.getOrNull()
+    }
 
     val isOutdoorModeSupported: Boolean
-        get() = runCatching {
-            liveDisplay?.config?.hasFeature(LiveDisplayManager.MODE_OUTDOOR) == true
-        }.getOrDefault(false)
+        get() = sunlightEnhancement != null
 
     var autoOutdoorMode: Boolean
-        get() = runCatching { liveDisplay?.isAutomaticOutdoorModeEnabled == true }.getOrDefault(false)
+        get() = runCatching { sunlightEnhancement?.enabled == true }.getOrDefault(false)
         set(value) {
-            runCatching { liveDisplay?.setAutomaticOutdoorModeEnabled(value) }
+            runCatching { sunlightEnhancement?.enabled = value }
         }
 
     var bypassChargeEnabled
@@ -133,25 +137,25 @@ class SystemSettings @Inject constructor(
         }
 
     var threeScreenshot
-        get() = LineageSettings.System.getIntForUser(
-            resolver, LineageSettings.System.KEY_THREE_FINGERS_SWIPE_ACTION, 0,
+        get() = Settings.System.getIntForUser(
+            resolver, Settings.System.KEY_THREE_FINGERS_SWIPE_ACTION, 0,
             UserHandle.USER_CURRENT
         )
         set(value) {
-            LineageSettings.System.putIntForUser(
-                resolver, LineageSettings.System.KEY_THREE_FINGERS_SWIPE_ACTION,
+            Settings.System.putIntForUser(
+                resolver, Settings.System.KEY_THREE_FINGERS_SWIPE_ACTION,
                 value, UserHandle.USER_CURRENT
             )
         }
 
     var doubleTapToSleep
-        get() = LineageSettings.System.getIntForUser(
-            resolver, LineageSettings.System.DOUBLE_TAP_SLEEP_GESTURE,
+        get() = Settings.System.getIntForUser(
+            resolver, Settings.System.DOUBLE_TAP_SLEEP_GESTURE,
             doubleTapToSleepDefault, UserHandle.USER_CURRENT
         ) == 1
         set(value) {
-            LineageSettings.System.putIntForUser(
-                resolver, LineageSettings.System.DOUBLE_TAP_SLEEP_GESTURE,
+            Settings.System.putIntForUser(
+                resolver, Settings.System.DOUBLE_TAP_SLEEP_GESTURE,
                 value.toInt(), UserHandle.USER_CURRENT
             )
         }

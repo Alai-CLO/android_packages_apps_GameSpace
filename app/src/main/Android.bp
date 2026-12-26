@@ -23,8 +23,6 @@ android_app {
         "kotlinx-coroutines-android",
         "gson",
         "hilt_android",
-        "org.lineageos.platform.internal",
-        "LineagePreferenceLib",
         "androidx.activity_activity-compose",
         "androidx.compose.animation_animation-core",
         "androidx.compose.foundation_foundation",
@@ -37,6 +35,8 @@ android_app {
         "com.composables_icons-material-symbols-rounded-filled-android",
         "ax_platform_hooks",
         "PlatformComposeSceneTransitionLayout",
+        "vendor.lineage.livedisplay-V1-java",
+        "vendor.lineage.touch-V1-java",
     ],
 
     kotlincflags: [

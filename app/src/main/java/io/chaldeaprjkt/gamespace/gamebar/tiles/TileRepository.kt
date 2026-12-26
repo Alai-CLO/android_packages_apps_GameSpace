@@ -15,6 +15,8 @@
  */
 package io.chaldeaprjkt.gamespace.gamebar.tiles
 
+import android.os.ServiceManager
+import vendor.lineage.livedisplay.IReadingEnhancement
 import android.app.ActivityManager
 import android.bluetooth.BluetoothManager
 import android.content.Context
@@ -45,7 +47,6 @@ import io.chaldeaprjkt.gamespace.gamebar.RefreshRateLock
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.concurrent.thread
-import lineageos.hardware.LineageHardwareManager
 
 // Same check as SystemUI's one-handed mode tile
 private const val SUPPORT_ONE_HANDED_MODE = "ro.support_one_handed_mode"
@@ -274,8 +275,7 @@ class TileRepository @Inject constructor(
             .any { it.isManagedProfile }
 
     private fun isReadingModeSupported(): Boolean = runCatching {
-        LineageHardwareManager.getInstance(context)
-            .isSupported(LineageHardwareManager.FEATURE_READING_ENHANCEMENT)
+        ServiceManager.isDeclared("${IReadingEnhancement.DESCRIPTOR}/default")
     }.getOrDefault(false)
 
     private fun platformTile(feature: String, iconRes: Int, fallbackLabel: String): PlatformTile {
