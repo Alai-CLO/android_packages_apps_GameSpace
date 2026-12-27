@@ -46,8 +46,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import android.os.ServiceManager
-import vendor.lineage.touch.IHighTouchPollingRate
 
 data class RegisteredGame(
     val packageName: String,
@@ -141,9 +139,9 @@ constructor(
 
     val outdoorModeSupported = systemSettings.isOutdoorModeSupported
 
-    val highTouchPollingSupported = runCatching {
-        ServiceManager.isDeclared("${IHighTouchPollingRate.DESCRIPTOR}/default")
-    }.getOrDefault(false)
+    val highTouchPollingSupported = context.resources.getString(
+        com.android.internal.R.string.config_highTouchPollingRateNode
+    ).isNotEmpty()
 
     var autoGameDetect by mutableStateOf(systemSettings.autoGameDetect)
         private set

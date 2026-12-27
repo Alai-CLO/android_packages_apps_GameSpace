@@ -35,8 +35,6 @@ android_app {
         "com.composables_icons-material-symbols-rounded-filled-android",
         "ax_platform_hooks",
         "PlatformComposeSceneTransitionLayout",
-        "vendor.lineage.livedisplay-V1-java",
-        "vendor.lineage.touch-V1-java",
     ],
 
     kotlincflags: [

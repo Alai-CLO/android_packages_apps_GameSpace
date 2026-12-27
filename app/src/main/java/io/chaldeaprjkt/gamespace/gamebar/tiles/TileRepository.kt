@@ -15,8 +15,6 @@
  */
 package io.chaldeaprjkt.gamespace.gamebar.tiles
 
-import android.os.ServiceManager
-import vendor.lineage.livedisplay.IReadingEnhancement
 import android.app.ActivityManager
 import android.bluetooth.BluetoothManager
 import android.content.Context
@@ -274,9 +272,7 @@ class TileRepository @Inject constructor(
             .getEnabledProfiles(ActivityManager.getCurrentUser())
             .any { it.isManagedProfile }
 
-    private fun isReadingModeSupported(): Boolean = runCatching {
-        ServiceManager.isDeclared("${IReadingEnhancement.DESCRIPTOR}/default")
-    }.getOrDefault(false)
+    private fun isReadingModeSupported(): Boolean = true
 
     private fun platformTile(feature: String, iconRes: Int, fallbackLabel: String): PlatformTile {
         val tile = PlatformTile(

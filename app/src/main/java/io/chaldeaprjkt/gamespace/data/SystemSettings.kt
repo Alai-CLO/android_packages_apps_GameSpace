@@ -19,11 +19,9 @@ package io.chaldeaprjkt.gamespace.data
 import android.annotation.SuppressLint
 import android.content.Context
 import android.os.PowerManager
-import android.os.ServiceManager
 import android.os.UserHandle
 import android.provider.Settings
 import io.chaldeaprjkt.gamespace.utils.GameModeUtils
-import vendor.lineage.livedisplay.ISunlightEnhancement
 import javax.inject.Inject
 
 class SystemSettings @Inject constructor(
@@ -94,22 +92,21 @@ class SystemSettings @Inject constructor(
             )
         }
 
-    private val sunlightEnhancement: ISunlightEnhancement? by lazy {
-        runCatching {
-            val fqName = "${ISunlightEnhancement.DESCRIPTOR}/default"
-            if (ServiceManager.isDeclared(fqName)) {
-                ISunlightEnhancement.Stub.asInterface(ServiceManager.checkService(fqName))
-            } else null
-        }.getOrNull()
-    }
-
     val isOutdoorModeSupported: Boolean
-        get() = sunlightEnhancement != null
+        get() = context.resources.getString(
+            com.android.internal.R.string.config_hbmNode
+        ).isNotEmpty()
 
     var autoOutdoorMode: Boolean
-        get() = runCatching { sunlightEnhancement?.enabled == true }.getOrDefault(false)
+        get() = Settings.System.getIntForUser(
+            resolver, Settings.System.HBM_ENABLED, 0,
+            UserHandle.USER_CURRENT
+        ) == 1
         set(value) {
-            runCatching { sunlightEnhancement?.enabled = value }
+            Settings.System.putIntForUser(
+                resolver, Settings.System.HBM_ENABLED,
+                value.toInt(), UserHandle.USER_CURRENT
+            )
         }
 
     var bypassChargeEnabled
