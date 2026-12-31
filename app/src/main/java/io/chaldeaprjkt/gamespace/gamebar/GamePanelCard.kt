@@ -370,7 +370,7 @@ private fun GamePanelContent(
                             },
                             shape = RoundedCornerShape(11.dp),
                             color = bg,
-                            contentColor = if (active) colors.onPrimaryContainer else colors.onSurfaceVariant,
+                            contentColor = if (active) colors.onPrimary else colors.onSurfaceVariant,
                             modifier = Modifier.weight(1f).fillMaxHeight(),
                         ) {
                             Box(contentAlignment = Alignment.Center) {
@@ -1006,9 +1006,9 @@ fun GameModeSelector(
                 )
                 val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
                 val modeWeight = when (mode) {
-                    GameMode.Performance -> 1.32f
-                    GameMode.Balanced -> 1.0f
-                    GameMode.PowerSave -> 0.88f
+                    GameMode.Performance -> 1.25f
+                    GameMode.Balanced -> 1.10f
+                    GameMode.PowerSave -> 0.90f
                 }
                 Surface(
                     onClick = {
@@ -1054,11 +1054,19 @@ fun GameModeSelector(
 @Composable
 fun QuickStartAppSidebar(apps: List<AppInfo>, maxHeight: Dp, onAppLaunched: () -> Unit) {
     val colors = GameSpaceTheme.colors
+    val sidebarShape = RoundedCornerShape(20.dp)
     Surface(
-        modifier = Modifier.width(44.dp).heightIn(max = maxHeight),
-        shape = RoundedCornerShape(20.dp),
-        color = colors.surfaceContainer,
-        border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.45f)),
+        modifier = Modifier
+            .width(44.dp)
+            .heightIn(max = maxHeight)
+            .gameSpaceGlass(
+                shape = sidebarShape,
+                tier = GlassTier.OVERLAY,
+                fallbackColor = colors.surfaceContainer,
+            ),
+        shape = sidebarShape,
+        color = Color.Transparent,
+        shadowElevation = 0.dp,
     ) {
         Column(
             modifier = Modifier.verticalScroll(rememberScrollState()).padding(vertical = 6.dp),

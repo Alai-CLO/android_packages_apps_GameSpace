@@ -75,9 +75,11 @@ import io.chaldeaprjkt.gamespace.R
 import io.chaldeaprjkt.gamespace.ui.components.pressScale
 import io.chaldeaprjkt.gamespace.ui.theme.ExpressiveShapes
 import io.chaldeaprjkt.gamespace.ui.theme.GameSpaceTheme
+import io.chaldeaprjkt.gamespace.ui.theme.GlassTier
 import io.chaldeaprjkt.gamespace.ui.theme.TelemetryCompactStyle
 import io.chaldeaprjkt.gamespace.ui.theme.caution
 import io.chaldeaprjkt.gamespace.ui.theme.danger
+import io.chaldeaprjkt.gamespace.ui.theme.gameSpaceGlass
 import io.chaldeaprjkt.gamespace.ui.theme.positive
 import io.chaldeaprjkt.gamespace.ui.theme.rememberGameSpaceHaptics
 import kotlin.math.abs
@@ -376,10 +378,15 @@ private fun VerticalPill(
                 start = if (dockedAtStart) 8.dp else 0.dp,
                 end = if (dockedAtStart) 0.dp else 8.dp,
             )
-            .width(PILL_WIDTH_DP.dp),
+            .width(PILL_WIDTH_DP.dp)
+            .gameSpaceGlass(
+                shape = dockShape,
+                tier = GlassTier.OVERLAY,
+                fallbackColor = colors.surfaceContainer,
+            ),
         shape = dockShape,
-        color = colors.surfaceContainer,
-        border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.45f)),
+        color = Color.Transparent,
+        shadowElevation = 0.dp,
     ) {
         Column(
             modifier = Modifier

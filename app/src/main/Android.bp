@@ -14,6 +14,7 @@ android_app {
         "java/**/*.kt",
     ],
     static_libs: [
+        "ax_blur",
         "ax_compose",
         "androidx.core_core-ktx",
         "androidx.appcompat_appcompat",
