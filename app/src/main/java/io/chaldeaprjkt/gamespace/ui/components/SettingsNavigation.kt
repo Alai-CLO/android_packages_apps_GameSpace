@@ -5,9 +5,9 @@
 package io.chaldeaprjkt.gamespace.ui.components
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,7 +26,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.GpsFixed
 import androidx.compose.material.icons.rounded.SportsEsports
@@ -41,7 +41,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
@@ -52,19 +51,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.chaldeaprjkt.gamespace.R
-import io.chaldeaprjkt.gamespace.ui.theme.ExpressiveShapes
-import io.chaldeaprjkt.gamespace.ui.theme.GameSpaceMotion
 import io.chaldeaprjkt.gamespace.ui.theme.GameSpaceTheme
-import io.chaldeaprjkt.gamespace.ui.theme.GlassTier
-import io.chaldeaprjkt.gamespace.ui.theme.glassBorderBrush
-import io.chaldeaprjkt.gamespace.ui.theme.glassFillColor
 import io.chaldeaprjkt.gamespace.ui.theme.rememberGameSpaceHaptics
 
 @Composable
 internal fun SettingsNavigation(selected: Int, onSelect: (Int) -> Unit) {
     val colors = GameSpaceTheme.colors
-    val isDark = GameSpaceTheme.isDark
-    val frosted = GameSpaceTheme.frostedGlass
     val haptics = rememberGameSpaceHaptics()
 
     val labels = listOf(
@@ -76,11 +68,6 @@ internal fun SettingsNavigation(selected: Int, onSelect: (Int) -> Unit) {
         Icons.Rounded.SportsEsports,
         Icons.Rounded.Tune,
         Icons.Rounded.GpsFixed,
-    )
-    val shapes = listOf(
-        ExpressiveShapes.Cookie9,
-        ExpressiveShapes.Clover4,
-        ExpressiveShapes.Burst8,
     )
 
     Box(
@@ -96,18 +83,18 @@ internal fun SettingsNavigation(selected: Int, onSelect: (Int) -> Unit) {
     ) {
         Surface(
             modifier = Modifier
-                .widthIn(max = 460.dp)
+                .widthIn(max = 440.dp)
                 .fillMaxWidth(),
-            shape = CircleShape,
-            color = colors.surfaceContainerHigh,
-            shadowElevation = if (isDark) 8.dp else 4.dp,
+            shape = RoundedCornerShape(18.dp),
+            color = colors.surfaceContainerLow,
+            border = BorderStroke(1.dp, colors.outlineVariant),
         ) {
             BoxWithConstraints {
-                val stacked = maxWidth < 380.dp || LocalDensity.current.fontScale > 1.25f
+                val stacked = maxWidth < 340.dp || LocalDensity.current.fontScale > 1.25f
                 Row(
                     modifier = Modifier
                         .padding(6.dp)
-                        .heightIn(min = 54.dp)
+                        .heightIn(min = 48.dp)
                         .selectableGroup(),
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -117,7 +104,6 @@ internal fun SettingsNavigation(selected: Int, onSelect: (Int) -> Unit) {
                         SettingsNavigationItem(
                             label = stringResource(label),
                             icon = icons[index],
-                            badgeShape = shapes[index],
                             selected = isSelected,
                             stacked = stacked,
                             onClick = {
@@ -139,7 +125,6 @@ internal fun SettingsNavigation(selected: Int, onSelect: (Int) -> Unit) {
 private fun SettingsNavigationItem(
     label: String,
     icon: ImageVector,
-    badgeShape: androidx.compose.ui.graphics.Shape,
     selected: Boolean,
     stacked: Boolean,
     onClick: () -> Unit,
@@ -147,66 +132,51 @@ private fun SettingsNavigationItem(
 ) {
     val colors = GameSpaceTheme.colors
     val containerColor by animateColorAsState(
-        targetValue = if (selected) colors.primaryContainer else Color.Transparent,
-        animationSpec = GameSpaceMotion.fastEffects(),
+        targetValue = if (selected) colors.primary else Color.Transparent,
+        animationSpec = tween(durationMillis = 160),
         label = "navContainer",
     )
     val contentColor by animateColorAsState(
-        targetValue = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant,
-        animationSpec = GameSpaceMotion.fastEffects(),
+        targetValue = if (selected) colors.onPrimary else colors.onSurfaceVariant,
+        animationSpec = tween(durationMillis = 160),
         label = "navContent",
     )
-    val badgeScale by animateFloatAsState(
-        targetValue = if (selected) 1f else 0.92f,
-        animationSpec = GameSpaceMotion.fastSpatial(),
-        label = "navBadgeScale",
-    )
     val interactionSource = remember { MutableInteractionSource() }
+    val itemShape = RoundedCornerShape(13.dp)
     Surface(
         modifier = modifier,
-        shape = CircleShape,
+        shape = itemShape,
         color = containerColor,
         contentColor = contentColor,
     ) {
         val itemModifier = Modifier
-            .clip(CircleShape)
+            .clip(itemShape)
             .selectable(
                 selected = selected,
                 interactionSource = interactionSource,
-                indication = null,
+                indication = LocalIndication.current,
                 role = Role.Tab,
                 onClick = onClick,
             )
             .fillMaxWidth()
-            .heightIn(min = 50.dp)
-            .padding(horizontal = if (stacked) 6.dp else 10.dp, vertical = 7.dp)
+            .heightIn(min = 48.dp)
+            .padding(horizontal = if (stacked) 6.dp else 10.dp, vertical = 6.dp)
 
         if (stacked) {
             Column(
                 modifier = itemModifier,
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(3.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(26.dp)
-                        .scale(badgeScale)
-                        .clip(badgeShape)
-                        .background(if (selected) colors.primary else Color.Transparent),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = if (selected) colors.onPrimary else contentColor,
-                        modifier = Modifier.size(17.dp),
-                    )
-                }
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = contentColor,
+                    modifier = Modifier.size(18.dp),
+                )
                 Text(
                     text = label,
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        fontWeight = FontWeight.SemiBold,
-                    ),
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     textAlign = TextAlign.Center,
@@ -215,29 +185,18 @@ private fun SettingsNavigationItem(
         } else {
             Row(
                 modifier = itemModifier,
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(30.dp)
-                        .scale(badgeScale)
-                        .clip(badgeShape)
-                        .background(if (selected) colors.primary else Color.Transparent),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = if (selected) colors.onPrimary else contentColor,
-                        modifier = Modifier.size(18.dp),
-                    )
-                }
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = contentColor,
+                    modifier = Modifier.size(17.dp),
+                )
                 Text(
                     text = label,
-                    style = MaterialTheme.typography.labelLarge.copy(
-                        fontWeight = FontWeight.SemiBold,
-                    ),
+                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

@@ -130,8 +130,8 @@ fun CrosshairScreen(viewModel: SettingsViewModel, listState: LazyListState, bott
     LazyColumn(
         state = listState,
         contentPadding =
-            PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = bottomPadding + 16.dp),
-        verticalArrangement = Arrangement.spacedBy(22.dp),
+            PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = bottomPadding + 16.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         item(key = "heading") {
             SettingsHeading(
@@ -174,29 +174,23 @@ fun CrosshairScreen(viewModel: SettingsViewModel, listState: LazyListState, bott
                                 0 -> {
                                     Surface(
                                         shape = shape,
-                                        color = colors.surfaceContainer,
-                                        border =
-                                            BorderStroke(
-                                                1.dp,
-                                                colors.outlineVariant.copy(alpha = 0.4f),
-                                            ),
+                                        color = colors.surfaceContainerLow,
                                     ) {
                                         Column(
-                                            Modifier.padding(18.dp),
-                                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                                            Modifier.padding(14.dp),
+                                            verticalArrangement = Arrangement.spacedBy(14.dp),
                                         ) {
                                             Text(
                                                 text = stringResource(R.string.crosshair_style_title),
-                                                style = MaterialTheme.typography.titleMedium,
-                                                fontWeight = FontWeight.SemiBold,
+                                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                                                 color = colors.onSurface,
                                             )
                                             Column(
                                                 Modifier.selectableGroup(),
-                                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                                                verticalArrangement = Arrangement.spacedBy(8.dp),
                                             ) {
                                                 crosshairStyles.chunked(4).forEachIndexed { row, styles ->
-                                                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                                         styles.forEachIndexed { col, drawable ->
                                                             val style = row * 4 + col + 1
                                                             val selected = viewModel.crosshairStyle == style
@@ -211,8 +205,8 @@ fun CrosshairScreen(viewModel: SettingsViewModel, listState: LazyListState, bott
                                                             val bg by
                                                                 animateColorAsState(
                                                                     targetValue =
-                                                                        if (selected) colors.primaryContainer
-                                                                        else colors.surfaceContainerHigh,
+                                                                        if (selected) colors.primary
+                                                                        else colors.surfaceBright,
                                                                     animationSpec =
                                                                         GameSpaceMotion.fastEffects(),
                                                                     label = "style_bg",
@@ -220,8 +214,8 @@ fun CrosshairScreen(viewModel: SettingsViewModel, listState: LazyListState, bott
                                                             val fg by
                                                                 animateColorAsState(
                                                                     targetValue =
-                                                                        if (selected) colors.onPrimaryContainer
-                                                                        else colors.onSurfaceVariant,
+                                                                        if (selected) colors.onPrimary
+                                                                        else colors.onSurface,
                                                                     animationSpec =
                                                                         GameSpaceMotion.fastEffects(),
                                                                     label = "style_fg",
@@ -235,30 +229,24 @@ fun CrosshairScreen(viewModel: SettingsViewModel, listState: LazyListState, bott
                                                                 interactionSource = interaction,
                                                                 modifier =
                                                                     Modifier.weight(1f)
-                                                                        .heightIn(min = 64.dp)
+                                                                        .heightIn(min = 54.dp)
                                                                         .pressScale(interaction)
                                                                         .semantics {
                                                                             role = Role.RadioButton
                                                                             contentDescription = label
                                                                         },
-                                                                shape =
-                                                                    if (selected) ExpressiveShapes.Cookie9
-                                                                    else RoundedCornerShape(16.dp),
+                                                                shape = RoundedCornerShape(12.dp),
                                                                 color = bg,
                                                                 contentColor = fg,
                                                                 border =
-                                                                    if (selected)
-                                                                        BorderStroke(
-                                                                            1.5.dp,
-                                                                            colors.primary,
-                                                                        )
-                                                                    else null,
+                                                                    if (selected) null
+                                                                    else BorderStroke(1.dp, colors.outlineVariant),
                                                             ) {
                                                                 Box(contentAlignment = Alignment.Center) {
                                                                     Icon(
                                                                         painter = painterResource(drawable),
                                                                         contentDescription = null,
-                                                                        modifier = Modifier.size(28.dp),
+                                                                        modifier = Modifier.size(24.dp),
                                                                     )
                                                                 }
                                                             }
@@ -269,32 +257,27 @@ fun CrosshairScreen(viewModel: SettingsViewModel, listState: LazyListState, bott
 
                                             Text(
                                                 text = stringResource(R.string.crosshair_color_title),
-                                                style = MaterialTheme.typography.titleMedium,
-                                                fontWeight = FontWeight.SemiBold,
+                                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                                                 color = colors.onSurface,
                                             )
                                             FlowRow(
                                                 Modifier.fillMaxWidth().selectableGroup(),
-                                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                                verticalArrangement = Arrangement.spacedBy(8.dp),
                                             ) {
                                                 reticleColors.forEach { (colorInt, labelRes) ->
                                                     val selected = viewModel.crosshairColor == colorInt
                                                     val label = stringResource(labelRes)
                                                     val swatchColor = Color(colorInt)
-                                                    val swatchShape =
-                                                        if (selected) ExpressiveShapes.Cookie9
-                                                        else CircleShape
-                                                    val swatchSize by
-                                                        animateDpAsState(
-                                                            targetValue = if (selected) 44.dp else 34.dp,
-                                                            animationSpec = GameSpaceMotion.fastSpatial(),
-                                                            label = "swatch_size",
-                                                        )
                                                     Box(
                                                         modifier =
                                                             Modifier.size(48.dp)
-                                                                .clip(swatchShape)
+                                                                .clip(CircleShape)
+                                                                .border(
+                                                                    width = if (selected) 2.dp else 0.dp,
+                                                                    color = if (selected) colors.primary else Color.Transparent,
+                                                                    shape = CircleShape,
+                                                                )
                                                                 .selectable(
                                                                     selected = selected,
                                                                     role = Role.RadioButton,
@@ -308,18 +291,16 @@ fun CrosshairScreen(viewModel: SettingsViewModel, listState: LazyListState, bott
                                                     ) {
                                                         Box(
                                                             modifier =
-                                                                Modifier.size(swatchSize)
-                                                                    .background(
-                                                                        swatchColor,
-                                                                        swatchShape,
-                                                                    ),
+                                                                Modifier.size(32.dp)
+                                                                    .background(swatchColor, CircleShape)
+                                                                    .border(1.dp, colors.outlineVariant, CircleShape),
                                                             contentAlignment = Alignment.Center,
                                                         ) {
                                                             if (selected) {
                                                                 Icon(
                                                                     imageVector = Icons.Rounded.Check,
                                                                     contentDescription = null,
-                                                                    modifier = Modifier.size(20.dp),
+                                                                    modifier = Modifier.size(16.dp),
                                                                     tint =
                                                                         if (swatchColor.luminance() > 0.45f)
                                                                             Color.Black
@@ -463,22 +444,15 @@ private fun CrosshairScopePreview(viewModel: SettingsViewModel) {
     var accumY by remember { mutableFloatStateOf(0f) }
 
     Surface(
-        shape = ExpressiveShapes.diagonal(0, 30, 14),
-        color = colors.surfaceContainerHigh,
-        border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.45f)),
+        shape = RoundedCornerShape(18.dp),
+        color = colors.surfaceContainerLow,
+        border = BorderStroke(1.dp, colors.outlineVariant),
     ) {
         Box(
             modifier =
                 Modifier.fillMaxWidth()
-                    .height(276.dp)
-                    .background(
-                        Brush.radialGradient(
-                            listOf(
-                                colors.primary.copy(alpha = 0.14f),
-                                colors.surfaceContainerHigh,
-                            )
-                        )
-                    )
+                    .height(236.dp)
+                    .background(colors.surfaceContainerLow)
                     .pointerInput(viewModel.crosshairEnabled) {
                         if (!viewModel.crosshairEnabled) return@pointerInput
                         detectDragGestures(
@@ -557,19 +531,19 @@ private fun CrosshairScopePreview(viewModel: SettingsViewModel) {
 
             // Top-left live status pill
             Surface(
-                modifier = Modifier.align(Alignment.TopStart).padding(14.dp),
+                modifier = Modifier.align(Alignment.TopStart).padding(12.dp),
                 shape = CircleShape,
-                color = colors.surface.copy(alpha = 0.85f),
-                border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.4f)),
+                color = colors.surfaceContainerLow,
+                border = BorderStroke(1.dp, colors.outlineVariant),
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(
-                        Modifier.size(8.dp)
-                            .clip(ExpressiveShapes.Cookie9)
+                        Modifier.size(7.dp)
+                            .clip(CircleShape)
                             .background(
                                 if (viewModel.crosshairEnabled) colors.positive
                                 else colors.onSurfaceVariant
@@ -580,8 +554,8 @@ private fun CrosshairScopePreview(viewModel: SettingsViewModel) {
                             stringResource(
                                 if (viewModel.crosshairEnabled) R.string.crosshair_status_active
                                 else R.string.crosshair_status_standby
-                            ),
-                        style = MaterialTheme.typography.labelMedium,
+                            ).uppercase(),
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                         color = colors.onSurface,
                     )
                 }
@@ -589,10 +563,10 @@ private fun CrosshairScopePreview(viewModel: SettingsViewModel) {
 
             // Bottom-left coordinate HUD badge
             Surface(
-                modifier = Modifier.align(Alignment.BottomStart).padding(14.dp),
-                shape = CircleShape,
-                color = colors.surface.copy(alpha = 0.85f),
-                border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.4f)),
+                modifier = Modifier.align(Alignment.BottomStart).padding(12.dp),
+                shape = RoundedCornerShape(8.dp),
+                color = colors.surfaceBright,
+                border = BorderStroke(1.dp, colors.outlineVariant),
             ) {
                 Text(
                     text =
@@ -601,25 +575,24 @@ private fun CrosshairScopePreview(viewModel: SettingsViewModel) {
                             viewModel.crosshairOffsetX,
                             viewModel.crosshairOffsetY,
                         ),
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                     style = TelemetryCompactStyle,
                     color = colors.onSurfaceVariant,
                 )
             }
 
-            // Top-right quick re-center MorphButton
+            // Top-right quick re-center button
             MorphButton(
                 onClick = {
                     haptics.confirm()
                     viewModel.updateCrosshairOffsets(0, 0)
                 },
                 contentDescription = stringResource(R.string.crosshair_reset_position_title),
-                modifier = Modifier.align(Alignment.TopEnd).padding(14.dp),
-                size = 40.dp,
+                modifier = Modifier.align(Alignment.TopEnd).padding(12.dp),
+                size = 36.dp,
                 icon = Icons.Rounded.MyLocation,
-                container = colors.primaryContainer,
-                content = colors.onPrimaryContainer,
-                lobes = 9,
+                container = colors.surfaceBright,
+                content = colors.onSurface,
             )
         }
     }

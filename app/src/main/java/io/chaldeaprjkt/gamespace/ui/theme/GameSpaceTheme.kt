@@ -13,19 +13,17 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MotionScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
 val LocalGameSpaceColors = staticCompositionLocalOf { darkGameColors }
 val LocalGameSpaceDark = staticCompositionLocalOf { true }
 val LocalGameSpaceFrostedGlass = staticCompositionLocalOf { true }
+val LocalGameSpaceBlurEnabled = staticCompositionLocalOf { false }
 
 @Composable
 fun GameSpaceTheme(
@@ -34,7 +32,6 @@ fun GameSpaceTheme(
     applySystemBars: Boolean = true,
     content: @Composable () -> Unit,
 ) {
-    val context = LocalContext.current
     val systemDark = isSystemInDarkTheme()
     val isDark = when (themeMode) {
         GameSpaceThemeMode.LIGHT -> false
@@ -42,20 +39,14 @@ fun GameSpaceTheme(
         GameSpaceThemeMode.SYSTEM -> systemDark
     }
 
-    val colorScheme = when (themeMode) {
-        GameSpaceThemeMode.SYSTEM ->
-            if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        GameSpaceThemeMode.LIGHT -> lightGameColors.toMaterialColorScheme(false)
-        GameSpaceThemeMode.DARK -> darkGameColors.toMaterialColorScheme(true)
-        GameSpaceThemeMode.AMOLED -> amoledGameColors.toMaterialColorScheme(true)
-    }
-
     val colors = when (themeMode) {
-        GameSpaceThemeMode.SYSTEM -> colorScheme.toGameSpaceColors()
         GameSpaceThemeMode.LIGHT -> lightGameColors
         GameSpaceThemeMode.DARK -> darkGameColors
         GameSpaceThemeMode.AMOLED -> amoledGameColors
+        GameSpaceThemeMode.SYSTEM -> if (isDark) darkGameColors else lightGameColors
     }
+    val colorScheme = colors.toMaterialColorScheme(isDark)
+    val blurEnabled = rememberCrossWindowBlurEnabled()
 
     val view = LocalView.current
     if (applySystemBars && !view.isInEditMode) {
@@ -73,12 +64,13 @@ fun GameSpaceTheme(
         LocalGameSpaceColors provides colors,
         LocalGameSpaceDark provides isDark,
         LocalGameSpaceFrostedGlass provides frostedGlass,
+        LocalGameSpaceBlurEnabled provides blurEnabled,
     ) {
         MaterialExpressiveTheme(
             colorScheme = colorScheme,
             shapes = GameSpaceShapes,
             typography = GameSpaceTypography,
-            motionScheme = MotionScheme.expressive(),
+            motionScheme = MotionScheme.standard(),
         ) {
             CompositionLocalProvider(
                 LocalContentColor provides colors.onSurface,
@@ -95,6 +87,8 @@ object GameSpaceTheme {
         @Composable get() = LocalGameSpaceDark.current
     val frostedGlass: Boolean
         @Composable get() = LocalGameSpaceFrostedGlass.current
+    val blurEnabled: Boolean
+        @Composable get() = LocalGameSpaceBlurEnabled.current
 }
 
 private tailrec fun Context.findActivity(): Activity? = when (this) {

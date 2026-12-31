@@ -7,19 +7,17 @@ package io.chaldeaprjkt.gamespace.ui.theme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Shapes
 import androidx.compose.runtime.Immutable
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Outline
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import kotlin.math.cos
 import kotlin.math.min
-import kotlin.math.sin
 
-/** Circle with [lobes] smooth cubic-bezier bumps. amplitude 0 = circle. */
+/** Clean Command rounded-rect shape kept under LobedShape name for call-site stability. */
 @Immutable
 class LobedShape(
     private val lobes: Int,
@@ -31,31 +29,8 @@ class LobedShape(
         layoutDirection: LayoutDirection,
         density: Density,
     ): Outline {
-        val n = 72
-        val cx = size.width / 2f
-        val cy = size.height / 2f
-        val rMax = min(size.width, size.height) / 2f
-        val rot = Math.toRadians(rotationDeg.toDouble())
-        val pts = List(n) { k ->
-            val t = 2.0 * Math.PI * k / n
-            val r = rMax * (1f + amplitude * cos(lobes * (t - rot)).toFloat()) / (1f + amplitude)
-            Offset(cx + (r * cos(t)).toFloat(), cy + (r * sin(t)).toFloat())
-        }
-        val path = Path()
-        path.moveTo(pts[0].x, pts[0].y)
-        for (i in 0 until n) {
-            val p0 = pts[(i - 1 + n) % n]
-            val p1 = pts[i]
-            val p2 = pts[(i + 1) % n]
-            val p3 = pts[(i + 2) % n]
-            path.cubicTo(
-                p1.x + (p2.x - p0.x) / 6f, p1.y + (p2.y - p0.y) / 6f,
-                p2.x - (p3.x - p1.x) / 6f, p2.y - (p3.y - p1.y) / 6f,
-                p2.x, p2.y,
-            )
-        }
-        path.close()
-        return Outline.Generic(path)
+        val radius = min(size.width, size.height) * 0.28f
+        return Outline.Rounded(RoundRect(0f, 0f, size.width, size.height, CornerRadius(radius, radius)))
     }
 
     override fun equals(other: Any?) = other is LobedShape &&
@@ -65,30 +40,24 @@ class LobedShape(
 }
 
 object ExpressiveShapes {
-    val Cookie9 = LobedShape(9, 0.06f)
-    val Cookie8 = LobedShape(8, 0.055f)
-    val Clover4 = LobedShape(4, 0.10f, 45f)
-    val Flower6 = LobedShape(6, 0.09f)
-    val Scallop12 = LobedShape(12, 0.045f)
-    val Burst8 = LobedShape(8, 0.07f, 22.5f)
-    val Penta5 = LobedShape(5, 0.07f, -90f)
+    val Cookie9 = RoundedCornerShape(12.dp)
+    val Cookie8 = RoundedCornerShape(10.dp)
+    val Clover4 = RoundedCornerShape(10.dp)
+    val Flower6 = RoundedCornerShape(11.dp)
+    val Scallop12 = RoundedCornerShape(10.dp)
+    val Burst8 = RoundedCornerShape(10.dp)
+    val Penta5 = RoundedCornerShape(10.dp)
 
-    private val cycleList = listOf(Cookie9, Clover4, Flower6, Scallop12, Burst8, Penta5)
+    private val tileShape = RoundedCornerShape(10.dp)
 
-    fun cycle(index: Int): Shape = cycleList[index.mod(cycleList.size)]
+    fun cycle(index: Int): Shape = tileShape
 
-    /** Diagonal-asymmetric card corners alternating by index. */
-    fun diagonal(index: Int, big: Int = 28, small: Int = 12): Shape =
-        if (index % 2 == 0) {
-            RoundedCornerShape(big.dp, small.dp, big.dp, small.dp)
-        } else {
-            RoundedCornerShape(small.dp, big.dp, small.dp, big.dp)
-        }
+    fun diagonal(index: Int, big: Int = 16, small: Int = 16): Shape = RoundedCornerShape(16.dp)
 
-    /** Connected-list shape: generous outer corners, tight inner corners. */
+    /** Continuous Command grouped deck: 16.dp outer corners, flush 0.dp inner edges. */
     fun grouped(index: Int, count: Int): Shape {
-        val outer = 28.dp
-        val inner = 6.dp
+        val outer = 16.dp
+        val inner = 0.dp
         return when {
             count <= 1 -> RoundedCornerShape(outer)
             index == 0 -> RoundedCornerShape(outer, outer, inner, inner)
@@ -99,9 +68,9 @@ object ExpressiveShapes {
 }
 
 val GameSpaceShapes = Shapes(
-    extraSmall = RoundedCornerShape(12.dp),
-    small = RoundedCornerShape(16.dp),
-    medium = RoundedCornerShape(20.dp),
-    large = RoundedCornerShape(28.dp),
-    extraLarge = RoundedCornerShape(36.dp),
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(11.dp),
+    medium = RoundedCornerShape(14.dp),
+    large = RoundedCornerShape(16.dp),
+    extraLarge = RoundedCornerShape(22.dp),
 )

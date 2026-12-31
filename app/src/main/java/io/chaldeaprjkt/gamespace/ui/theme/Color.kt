@@ -52,94 +52,96 @@ data class GameSpaceColors(
     val outlineVariant: Color,
 )
 
+// Canonical Command Light Palette (matches Settings, AlaiPlus & LMOFreeform Sidebar)
 val lightGameColors = GameSpaceColors(
-    surface = Color(0xFFF7F9FC),
+    surface = Color(0xFFF6F6F8),
     surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFEFF3F8),
-    surfaceContainer = Color(0xFFE7ECF4),
-    surfaceContainerHigh = Color(0xFFDFE6F0),
-    surfaceContainerHighest = Color(0xFFD5DEE9),
-    surfaceBright = Color(0xFFFFFFFF),
-    onSurface = Color(0xFF0F172A),
-    onSurfaceVariant = Color(0xFF475569),
-    primary = Color(0xFF006874),
+    surfaceContainerLow = Color(0xFFFFFFFF),
+    surfaceContainer = Color(0xFFF2F3F6),
+    surfaceContainerHigh = Color(0xFFFFFFFF),
+    surfaceContainerHighest = Color(0xFFE7E9EF),
+    surfaceBright = Color(0xFFF1F2F6),
+    onSurface = Color(0xFF0F1116),
+    onSurfaceVariant = Color(0xFF555C6B),
+    primary = Color(0xFF0F1116),
     onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFB4EEF5),
-    onPrimaryContainer = Color(0xFF002024),
-    secondary = Color(0xFF285B8E),
+    primaryContainer = Color(0xFFF2F3F6),
+    onPrimaryContainer = Color(0xFF0F1116),
+    secondary = Color(0xFF555C6B),
     onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFD6E6FA),
-    onSecondaryContainer = Color(0xFF0C243E),
-    tertiary = Color(0xFF146C53),
+    secondaryContainer = Color(0xFFECEEF3),
+    onSecondaryContainer = Color(0xFF0F1116),
+    tertiary = Color(0xFF1B8A3E),
     onTertiary = Color(0xFFFFFFFF),
-    tertiaryContainer = Color(0xFFC2F3E1),
-    onTertiaryContainer = Color(0xFF02261C),
-    error = Color(0xFFBA1A1A),
+    tertiaryContainer = Color(0xFFE1F4E6),
+    onTertiaryContainer = Color(0xFF0D4B21),
+    error = Color(0xFFC62828),
     onError = Color(0xFFFFFFFF),
-    errorContainer = Color(0xFFFFDAD6),
-    onErrorContainer = Color(0xFF410002),
-    outline = Color(0xFF747E8C),
-    outlineVariant = Color(0xFFC4CDD8),
+    errorContainer = Color(0xFFFDE8E8),
+    onErrorContainer = Color(0xFF7F1D1D),
+    outline = Color(0xFFAEB5C2),
+    outlineVariant = Color(0x170F1219),
 )
 
+// Canonical Command Dark Palette (matches Settings, AlaiPlus & LMOFreeform Sidebar)
 val darkGameColors = GameSpaceColors(
-    surface = Color(0xFF0E1117),
-    surfaceContainerLowest = Color(0xFF090C10),
-    surfaceContainerLow = Color(0xFF151922),
-    surfaceContainer = Color(0xFF1A1F2B),
-    surfaceContainerHigh = Color(0xFF222836),
-    surfaceContainerHighest = Color(0xFF2C3344),
-    surfaceBright = Color(0xFF202634),
-    onSurface = Color(0xFFF1F5F9),
-    onSurfaceVariant = Color(0xFF94A3B8),
-    primary = Color(0xFF5CE1E6),
-    onPrimary = Color(0xFF002B30),
-    primaryContainer = Color(0xFF123C47),
-    onPrimaryContainer = Color(0xFFB8F6FA),
-    secondary = Color(0xFF93C5FD),
-    onSecondary = Color(0xFF0A2540),
-    secondaryContainer = Color(0xFF1E2D45),
-    onSecondaryContainer = Color(0xFFD6E8FF),
-    tertiary = Color(0xFF86EFAC),
-    onTertiary = Color(0xFF052E16),
-    tertiaryContainer = Color(0xFF143A2C),
-    onTertiaryContainer = Color(0xFFC6FCEC),
-    error = Color(0xFFFFB4AB),
-    onError = Color(0xFF690005),
-    errorContainer = Color(0xFF7A1C1C),
-    onErrorContainer = Color(0xFFFFDAD6),
-    outline = Color(0xFF525D70),
-    outlineVariant = Color(0xFF333B4C),
+    surface = Color(0xFF08090C),
+    surfaceContainerLowest = Color(0xFF0D0F14),
+    surfaceContainerLow = Color(0xFF111318),
+    surfaceContainer = Color(0xFF161920),
+    surfaceContainerHigh = Color(0xFF111318),
+    surfaceContainerHighest = Color(0xFF20232C),
+    surfaceBright = Color(0xFF191C23),
+    onSurface = Color(0xFFF3F4F7),
+    onSurfaceVariant = Color(0xFF939AAA),
+    primary = Color(0xFFF3F4F7),
+    onPrimary = Color(0xFF08090C),
+    primaryContainer = Color(0xFF191C23),
+    onPrimaryContainer = Color(0xFFF3F4F7),
+    secondary = Color(0xFF939AAA),
+    onSecondary = Color(0xFF08090C),
+    secondaryContainer = Color(0xFF1E222B),
+    onSecondaryContainer = Color(0xFFF3F4F7),
+    tertiary = Color(0xFF34C759),
+    onTertiary = Color(0xFF06210E),
+    tertiaryContainer = Color(0xFF0F3320),
+    onTertiaryContainer = Color(0xFF4ADE80),
+    error = Color(0xFFFF5B57),
+    onError = Color(0xFF2B0909),
+    errorContainer = Color(0xFF361416),
+    onErrorContainer = Color(0xFFFF9B98),
+    outline = Color(0xFF3D4352),
+    outlineVariant = Color(0x14FFFFFF),
 )
 
 val amoledGameColors = GameSpaceColors(
     surface = Color(0xFF000000),
-    surfaceContainerLowest = Color(0xFF000000),
-    surfaceContainerLow = Color(0xFF0A0D12),
-    surfaceContainer = Color(0xFF10141D),
-    surfaceContainerHigh = Color(0xFF181E2B),
-    surfaceContainerHighest = Color(0xFF222A3B),
-    surfaceBright = Color(0xFF151B26),
-    onSurface = Color(0xFFF1F5F9),
-    onSurfaceVariant = Color(0xFF94A3B8),
-    primary = Color(0xFF5CE1E6),
-    onPrimary = Color(0xFF002B30),
-    primaryContainer = Color(0xFF0F3540),
-    onPrimaryContainer = Color(0xFFB8F6FA),
-    secondary = Color(0xFF93C5FD),
-    onSecondary = Color(0xFF0A2540),
-    secondaryContainer = Color(0xFF19273D),
-    onSecondaryContainer = Color(0xFFD6E8FF),
-    tertiary = Color(0xFF86EFAC),
-    onTertiary = Color(0xFF052E16),
-    tertiaryContainer = Color(0xFF103326),
-    onTertiaryContainer = Color(0xFFC6FCEC),
-    error = Color(0xFFFFB4AB),
-    onError = Color(0xFF690005),
-    errorContainer = Color(0xFF6E1717),
-    onErrorContainer = Color(0xFFFFDAD6),
-    outline = Color(0xFF3A4354),
-    outlineVariant = Color(0xFF232936),
+    surfaceContainerLowest = Color(0xFF050608),
+    surfaceContainerLow = Color(0xFF0A0B0E),
+    surfaceContainer = Color(0xFF111318),
+    surfaceContainerHigh = Color(0xFF0A0B0E),
+    surfaceContainerHighest = Color(0xFF191C23),
+    surfaceBright = Color(0xFF13151B),
+    onSurface = Color(0xFFF3F4F7),
+    onSurfaceVariant = Color(0xFF939AAA),
+    primary = Color(0xFFF3F4F7),
+    onPrimary = Color(0xFF000000),
+    primaryContainer = Color(0xFF13151B),
+    onPrimaryContainer = Color(0xFFF3F4F7),
+    secondary = Color(0xFF939AAA),
+    onSecondary = Color(0xFF000000),
+    secondaryContainer = Color(0xFF161920),
+    onSecondaryContainer = Color(0xFFF3F4F7),
+    tertiary = Color(0xFF34C759),
+    onTertiary = Color(0xFF06210E),
+    tertiaryContainer = Color(0xFF0D2B1B),
+    onTertiaryContainer = Color(0xFF4ADE80),
+    error = Color(0xFFFF5B57),
+    onError = Color(0xFF2B0909),
+    errorContainer = Color(0xFF311012),
+    onErrorContainer = Color(0xFFFF9B98),
+    outline = Color(0xFF343A47),
+    outlineVariant = Color(0x14FFFFFF),
 )
 
 fun ColorScheme.toGameSpaceColors(): GameSpaceColors = GameSpaceColors(
@@ -191,6 +193,8 @@ fun GameSpaceColors.toMaterialColorScheme(dark: Boolean): ColorScheme =
             onError = onError,
             errorContainer = errorContainer,
             onErrorContainer = onErrorContainer,
+            background = surface,
+            onBackground = onSurface,
             surface = surface,
             surfaceContainerLowest = surfaceContainerLowest,
             surfaceContainerLow = surfaceContainerLow,
@@ -221,6 +225,8 @@ fun GameSpaceColors.toMaterialColorScheme(dark: Boolean): ColorScheme =
             onError = onError,
             errorContainer = errorContainer,
             onErrorContainer = onErrorContainer,
+            background = surface,
+            onBackground = onSurface,
             surface = surface,
             surfaceContainerLowest = surfaceContainerLowest,
             surfaceContainerLow = surfaceContainerLow,
@@ -237,18 +243,25 @@ fun GameSpaceColors.toMaterialColorScheme(dark: Boolean): ColorScheme =
 
 data class Tone(val container: Color, val content: Color)
 
-fun GameSpaceColors.tone(index: Int): Tone = when (index.mod(4)) {
-    0 -> Tone(primaryContainer, onPrimaryContainer)
-    1 -> Tone(secondaryContainer, onSecondaryContainer)
-    2 -> Tone(tertiaryContainer, onTertiaryContainer)
-    else -> Tone(primary, onPrimary)
-}
+fun GameSpaceColors.tone(index: Int): Tone = Tone(surfaceBright, onSurface)
+
+val GameSpaceColors.sectionLabel: Color
+    get() = if (surface.luminance() > 0.5f) Color(0xFF7E8594) else Color(0xFF6B7282)
+
+val GameSpaceColors.cardBorder: Color
+    get() = outlineVariant
+
+val GameSpaceColors.switchUncheckedThumb: Color
+    get() = if (surface.luminance() > 0.5f) Color(0xFF596170) else Color(0xFFA0A8BA)
+
+val GameSpaceColors.switchUncheckedTrack: Color
+    get() = if (surface.luminance() > 0.5f) Color(0xFFE7E9EF) else Color(0xFF20232C)
 
 val GameSpaceColors.positive: Color
-    get() = if (surface.luminance() > 0.5f) Color(0xFF1B8A3E) else Color(0xFF4ADE80)
+    get() = if (surface.luminance() > 0.5f) Color(0xFF1B8A3E) else Color(0xFF34C759)
 
 val GameSpaceColors.caution: Color
-    get() = if (surface.luminance() > 0.5f) Color(0xFFC77700) else Color(0xFFFBBF24)
+    get() = if (surface.luminance() > 0.5f) Color(0xFF9A6200) else Color(0xFFFBBF24)
 
 val GameSpaceColors.danger: Color
     get() = error

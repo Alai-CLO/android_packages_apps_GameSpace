@@ -320,6 +320,20 @@ internal class GameSidebar(
         brightnessInteractor.start()
         performance.panelVisible = true
 
+        val isDark = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+        val blurEnabled = wm.isCrossWindowBlurEnabled
+        panelLayoutParam.apply {
+            if (blurEnabled) {
+                flags = flags or WindowManager.LayoutParams.FLAG_BLUR_BEHIND or WindowManager.LayoutParams.FLAG_DIM_BEHIND
+                blurBehindRadius = (14 * context.resources.displayMetrics.density).toInt().coerceIn(24, 56)
+                dimAmount = if (isDark) 0.34f else 0.20f
+            } else {
+                flags = (flags and WindowManager.LayoutParams.FLAG_BLUR_BEHIND.inv()) or WindowManager.LayoutParams.FLAG_DIM_BEHIND
+                blurBehindRadius = 0
+                dimAmount = if (isDark) 0.52f else 0.30f
+            }
+        }
         val pv = createPanelView()
         panelView = pv
 
@@ -328,6 +342,7 @@ internal class GameSidebar(
             Process.setThreadGroupAndCpuset(Process.myTid(), Process.THREAD_GROUP_SYSTEM)
             Process.setProcessGroup(Process.myPid(), Process.THREAD_GROUP_SYSTEM)
             wm.addView(pv, panelLayoutParam)
+            wm.addCrossWindowBlurEnabledListener(context.mainExecutor, panelBlurListener)
             gameBarView.visibility = View.GONE
         } catch (_: Exception) {
             removePanelAndRestoreCircle()
@@ -338,10 +353,29 @@ internal class GameSidebar(
         panelDismissing.value = true
     }
 
+    private val panelBlurListener = java.util.function.Consumer<Boolean> { enabled ->
+        val pv = panelView ?: return@Consumer
+        val isDark = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+        panelLayoutParam.apply {
+            if (enabled) {
+                flags = flags or WindowManager.LayoutParams.FLAG_BLUR_BEHIND or WindowManager.LayoutParams.FLAG_DIM_BEHIND
+                blurBehindRadius = (14 * context.resources.displayMetrics.density).toInt().coerceIn(24, 56)
+                dimAmount = if (isDark) 0.34f else 0.20f
+            } else {
+                flags = (flags and WindowManager.LayoutParams.FLAG_BLUR_BEHIND.inv()) or WindowManager.LayoutParams.FLAG_DIM_BEHIND
+                blurBehindRadius = 0
+                dimAmount = if (isDark) 0.52f else 0.30f
+            }
+        }
+        runCatching { wm.updateViewLayout(pv, panelLayoutParam) }
+    }
+
     private fun removePanelAndRestoreCircle(animateGameBar: Boolean = false) {
         if (!panelShowing) return
         panelShowing = false
 
+        runCatching { wm.removeCrossWindowBlurEnabledListener(panelBlurListener) }
         brightnessInteractor.dispose()
         performance.panelVisible = false
 
@@ -381,7 +415,7 @@ internal class GameSidebar(
                     setContent {
                         GameSpaceTheme(
                             themeMode = GameSpaceThemeMode.SYSTEM,
-                            frostedGlass = false,
+                            frostedGlass = true,
                             applySystemBars = false,
                         ) {
                             PanelContent {

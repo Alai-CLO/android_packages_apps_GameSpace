@@ -158,6 +158,7 @@ import io.chaldeaprjkt.gamespace.ui.theme.GameSpaceTheme
 import io.chaldeaprjkt.gamespace.ui.theme.GameSpaceThemeMode
 import io.chaldeaprjkt.gamespace.ui.theme.WordmarkTextStyle
 import io.chaldeaprjkt.gamespace.ui.theme.rememberGameSpaceHaptics
+import io.chaldeaprjkt.gamespace.ui.theme.sectionLabel
 import io.chaldeaprjkt.gamespace.ui.viewmodel.RegisteredGame
 import io.chaldeaprjkt.gamespace.ui.viewmodel.SettingsViewModel
 import kotlin.math.PI
@@ -299,7 +300,7 @@ private fun BrandHeaderBar(
         modifier =
             Modifier.fillMaxWidth()
                 .statusBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 12.dp),
+                .padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -310,7 +311,7 @@ private fun BrandHeaderBar(
             size = 40.dp,
             iconSize = 20.dp,
             tint = colors.onSurface,
-            containerColor = colors.surfaceContainerHigh,
+            containerColor = colors.surfaceContainerLow,
         )
         Text(
             text =
@@ -322,7 +323,7 @@ private fun BrandHeaderBar(
                     }
                 ),
             modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.headlineSmallEmphasized,
+            style = MaterialTheme.typography.headlineSmall,
             color = colors.onSurface,
             maxLines = 1,
             softWrap = false,
@@ -330,17 +331,16 @@ private fun BrandHeaderBar(
         )
         AnimatedVisibility(
             visible = tab == 0,
-            enter = fadeIn() + scaleIn(),
-            exit = fadeOut() + scaleOut(),
+            enter = fadeIn(tween(150)) + scaleIn(tween(150), initialScale = 0.9f),
+            exit = fadeOut(tween(120)) + scaleOut(tween(120), targetScale = 0.9f),
         ) {
             MorphButton(
                 onClick = onAddGame,
                 contentDescription = stringResource(R.string.add_game),
-                size = 44.dp,
+                size = 40.dp,
                 icon = Icons.Rounded.Add,
                 container = colors.primary,
                 content = colors.onPrimary,
-                lobes = 9,
             )
         }
     }
@@ -360,7 +360,7 @@ private fun GamesPage(
     LazyColumn(
         state = listState,
         contentPadding =
-            PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = bottomPadding + 16.dp),
+            PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = bottomPadding + 16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item(key = "hero_summary") {
@@ -371,16 +371,24 @@ private fun GamesPage(
         }
 
         item(key = "auto_detect") {
-            GroupedColumn(count = 1) { _, shape ->
-                CookieToggleRow(
-                    icon = Icons.Rounded.AutoAwesome,
-                    title = stringResource(R.string.auto_game_detect_title),
-                    summary = stringResource(R.string.auto_game_detect_summary),
-                    checked = viewModel.autoGameDetect,
-                    onCheckedChange = viewModel::updateAutoGameDetect,
-                    shape = shape,
-                    index = 0,
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = "DETECTION",
+                    style = EyebrowTextStyle,
+                    color = colors.sectionLabel,
+                    modifier = Modifier.padding(horizontal = 4.dp),
                 )
+                GroupedColumn(count = 1) { _, shape ->
+                    CookieToggleRow(
+                        icon = Icons.Rounded.AutoAwesome,
+                        title = stringResource(R.string.auto_game_detect_title),
+                        summary = stringResource(R.string.auto_game_detect_summary),
+                        checked = viewModel.autoGameDetect,
+                        onCheckedChange = viewModel::updateAutoGameDetect,
+                        shape = shape,
+                        index = 0,
+                    )
+                }
             }
         }
 
@@ -398,25 +406,26 @@ private fun GamesPage(
             viewModel.registeredGames.isEmpty() -> {
                 item(key = "empty") {
                     Surface(
-                        shape = RoundedCornerShape(24.dp),
-                        color = colors.surfaceContainerHigh,
+                        shape = RoundedCornerShape(16.dp),
+                        color = colors.surfaceContainerLow,
+                        border = BorderStroke(1.dp, colors.outlineVariant),
                     ) {
                         Column(
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 32.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             ShapedIcon(
                                 icon = Icons.Rounded.Gamepad,
-                                shape = ExpressiveShapes.Cookie9,
-                                container = colors.tertiaryContainer,
-                                content = colors.onTertiaryContainer,
-                                size = 72.dp,
-                                iconSize = 34.dp,
+                                shape = RoundedCornerShape(14.dp),
+                                container = colors.surfaceBright,
+                                content = colors.onSurface,
+                                size = 56.dp,
+                                iconSize = 28.dp,
                             )
                             Text(
                                 text = stringResource(R.string.library_empty_title),
-                                style = MaterialTheme.typography.titleLargeEmphasized,
+                                style = MaterialTheme.typography.titleLarge,
                                 color = colors.onSurface,
                             )
                             Text(
@@ -430,23 +439,30 @@ private fun GamesPage(
                 }
             }
             else -> {
-                items(
-                    count = viewModel.registeredGames.size,
-                    key = { index -> viewModel.registeredGames[index].packageName },
-                ) { index ->
-                    val game = viewModel.registeredGames[index]
-                    GameDeckRow(
-                        game = game,
-                        shape = ExpressiveShapes.grouped(index, viewModel.registeredGames.size),
-                        onClick = {
-                            haptics.click()
-                            onGame(game.packageName)
-                        },
-                        onLaunch = {
-                            haptics.confirm()
-                            viewModel.launchGame(game.packageName)
-                        },
-                    )
+                item(key = "library_deck") {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = "LIBRARY  ·  ${viewModel.registeredGames.size}",
+                            style = EyebrowTextStyle,
+                            color = colors.sectionLabel,
+                            modifier = Modifier.padding(horizontal = 4.dp),
+                        )
+                        GroupedColumn(count = viewModel.registeredGames.size) { index, shape ->
+                            val game = viewModel.registeredGames[index]
+                            GameDeckRow(
+                                game = game,
+                                shape = shape,
+                                onClick = {
+                                    haptics.click()
+                                    onGame(game.packageName)
+                                },
+                                onLaunch = {
+                                    haptics.confirm()
+                                    viewModel.launchGame(game.packageName)
+                                },
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -461,12 +477,13 @@ private fun LibraryHeroCard(
     val colors = GameSpaceTheme.colors
     Surface(
         onClick = onAdd,
-        shape = RoundedCornerShape(28.dp),
-        color = colors.primaryContainer,
-        contentColor = colors.onPrimaryContainer,
+        shape = RoundedCornerShape(16.dp),
+        color = colors.surfaceContainerLow,
+        contentColor = colors.onSurface,
+        border = BorderStroke(1.dp, colors.outlineVariant),
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(20.dp),
+            modifier = Modifier.fillMaxWidth().padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(
@@ -474,38 +491,55 @@ private fun LibraryHeroCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                ShapedIcon(
-                    icon = Icons.Rounded.SportsEsports,
-                    shape = ExpressiveShapes.Cookie9,
-                    container = colors.primary,
-                    content = colors.onPrimary,
-                    size = 48.dp,
-                    iconSize = 24.dp,
+                Text(
+                    text = "GAME LIBRARY",
+                    style = EyebrowTextStyle,
+                    color = colors.sectionLabel,
                 )
                 Surface(
-                    shape = CircleShape,
-                    color = colors.surface.copy(alpha = 0.35f),
+                    shape = RoundedCornerShape(8.dp),
+                    color = colors.surfaceBright,
+                    border = BorderStroke(1.dp, colors.outlineVariant),
                 ) {
                     Text(
-                        text = pluralStringResource(R.plurals.library_game_count, totalGames, totalGames),
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = colors.onPrimaryContainer,
+                        text = pluralStringResource(R.plurals.library_game_count, totalGames, totalGames).uppercase(),
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        style = EyebrowTextStyle.copy(fontSize = 9.5.sp),
+                        color = colors.onSurface,
                         maxLines = 1,
                         softWrap = false,
                     )
                 }
             }
-            Text(
-                text = stringResource(R.string.library_hero_title),
-                style = MaterialTheme.typography.headlineSmallEmphasized,
-            )
-            Text(
-                text = stringResource(R.string.library_hero_summary),
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.onPrimaryContainer.copy(alpha = 0.85f),
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.library_hero_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = colors.onSurface,
+                    )
+                    Text(
+                        text = stringResource(R.string.library_hero_summary),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.onSurfaceVariant,
+                    )
+                }
+                ShapedIcon(
+                    icon = Icons.Rounded.SportsEsports,
+                    shape = RoundedCornerShape(12.dp),
+                    container = colors.surfaceBright,
+                    content = colors.onSurface,
+                    size = 46.dp,
+                    iconSize = 23.dp,
+                )
+            }
         }
     }
 }
@@ -518,20 +552,21 @@ private fun GameDeckRow(
     onLaunch: () -> Unit,
 ) {
     val colors = GameSpaceTheme.colors
-    ExpressiveActionCard(
+    Surface(
         onClick = onClick,
         shape = shape,
-        containerColor = colors.surfaceContainerHigh,
+        color = colors.surfaceContainerLow,
+        modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             GameAppIcon(
                 icon = game.icon,
-                modifier = Modifier.size(50.dp),
-                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.size(44.dp),
+                shape = RoundedCornerShape(11.dp),
             )
             Column(
                 modifier = Modifier.weight(1f),
@@ -539,26 +574,26 @@ private fun GameDeckRow(
             ) {
                 Text(
                     text = game.label,
-                    style = MaterialTheme.typography.titleMediumEmphasized,
+                    style = MaterialTheme.typography.titleMedium,
                     color = colors.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = gameModeLabel(game.mode),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceVariant,
                     maxLines = 1,
                 )
             }
-            MorphButton(
-                onClick = onLaunch,
-                contentDescription = stringResource(R.string.launch_game),
-                size = 42.dp,
+            TonalIconButton(
                 icon = Icons.Rounded.PlayArrow,
-                container = colors.primaryContainer,
-                content = colors.onPrimaryContainer,
-                lobes = 9,
+                contentDescription = stringResource(R.string.launch_game),
+                onClick = onLaunch,
+                size = 38.dp,
+                iconSize = 20.dp,
+                tint = colors.onSurface,
+                containerColor = colors.surfaceBright,
             )
         }
     }
@@ -1017,8 +1052,8 @@ private fun OptionsPage(
     LazyColumn(
         state = listState,
         contentPadding =
-            PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = bottomPadding + 16.dp),
-        verticalArrangement = Arrangement.spacedBy(24.dp),
+            PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = bottomPadding + 16.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         item(key = "heading") {
             SettingsHeading(
@@ -1093,8 +1128,9 @@ private fun OptionsPage(
         ) {
             item(key = "empty_search") {
                 Surface(
-                    shape = ExpressiveShapes.diagonal(0, 24, 12),
-                    color = colors.surfaceContainer,
+                    shape = RoundedCornerShape(14.dp),
+                    color = colors.surfaceContainerLow,
+                    border = BorderStroke(1.dp, colors.outlineVariant),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(
@@ -1149,27 +1185,27 @@ internal fun SearchPillField(
     val colors = GameSpaceTheme.colors
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = CircleShape,
-        color = colors.surfaceContainerHigh,
-        border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.45f)),
+        shape = RoundedCornerShape(12.dp),
+        color = colors.surfaceContainerLow,
+        border = BorderStroke(1.dp, colors.outlineVariant),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
                 imageVector = Icons.Rounded.Search,
                 contentDescription = null,
-                tint = colors.primary,
-                modifier = Modifier.size(20.dp),
+                tint = colors.onSurfaceVariant,
+                modifier = Modifier.size(19.dp),
             )
             Box(Modifier.weight(1f)) {
                 if (query.isEmpty()) {
                     Text(
                         text = hint,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = colors.onSurfaceVariant,
+                        color = colors.sectionLabel,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -1180,7 +1216,7 @@ internal fun SearchPillField(
                     singleLine = true,
                     textStyle =
                         MaterialTheme.typography.bodyMedium.copy(color = colors.onSurface),
-                    cursorBrush = SolidColor(colors.primary),
+                    cursorBrush = SolidColor(colors.onSurface),
                     modifier = Modifier.fillMaxWidth(),
                 )
             }

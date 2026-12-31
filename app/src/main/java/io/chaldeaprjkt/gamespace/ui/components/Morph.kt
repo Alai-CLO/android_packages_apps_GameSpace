@@ -7,19 +7,19 @@ package io.chaldeaprjkt.gamespace.ui.components
 import android.graphics.drawable.Drawable
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
@@ -40,18 +40,15 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
-import io.chaldeaprjkt.gamespace.ui.theme.ExpressiveShapes
-import io.chaldeaprjkt.gamespace.ui.theme.GameSpaceMotion
 import io.chaldeaprjkt.gamespace.ui.theme.GameSpaceTheme
-import io.chaldeaprjkt.gamespace.ui.theme.LobedShape
 import io.chaldeaprjkt.gamespace.ui.theme.rememberGameSpaceHaptics
 
 @Composable
-fun Modifier.pressScale(source: InteractionSource, pressed: Float = 0.94f): Modifier {
+fun Modifier.pressScale(source: InteractionSource, pressed: Float = 0.96f): Modifier {
     val isPressed by source.collectIsPressedAsState()
     val s by animateFloatAsState(
         targetValue = if (isPressed) pressed else 1f,
-        animationSpec = GameSpaceMotion.fastSpatial(),
+        animationSpec = tween(durationMillis = 120),
         label = "pressScale",
     )
     return this.graphicsLayer {
@@ -67,14 +64,15 @@ fun ShapedIcon(
     container: Color,
     content: Color,
     modifier: Modifier = Modifier,
-    size: Dp = 44.dp,
-    iconSize: Dp = 22.dp,
+    size: Dp = 36.dp,
+    iconSize: Dp = 18.dp,
     contentDescription: String? = null,
 ) {
+    val tileShape = RoundedCornerShape(10.dp)
     Box(
         modifier = modifier
             .size(size)
-            .clip(shape)
+            .clip(tileShape)
             .background(container),
         contentAlignment = Alignment.Center,
     ) {
@@ -86,31 +84,37 @@ fun ShapedIcon(
 fun GameAppIcon(
     icon: Drawable?,
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(16.dp),
+    shape: Shape = RoundedCornerShape(11.dp),
 ) {
     val colors = GameSpaceTheme.colors
     val bitmap = remember(icon) { icon?.toBitmap(144, 144)?.asImageBitmap() }
     if (bitmap != null) {
-        Image(bitmap, null, modifier.clip(shape))
+        Image(
+            bitmap = bitmap,
+            contentDescription = null,
+            modifier = modifier
+                .clip(shape)
+                .border(1.dp, colors.outlineVariant, shape),
+        )
     } else {
         ShapedIcon(
             icon = Icons.Rounded.SportsEsports,
-            shape = ExpressiveShapes.Cookie9,
-            container = colors.primaryContainer,
-            content = colors.onPrimaryContainer,
+            shape = RoundedCornerShape(11.dp),
+            container = colors.surfaceBright,
+            content = colors.onSurface,
             modifier = modifier,
         )
     }
 }
 
-/** Shape-morphing action button: cookie at rest, circle + 40deg twist while pressed. */
+/** Crisp Command action tile button (replaces rotating cookie morph). */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun MorphButton(
     onClick: () -> Unit,
     contentDescription: String,
     modifier: Modifier = Modifier,
-    size: Dp = 52.dp,
+    size: Dp = 44.dp,
     icon: ImageVector = Icons.Rounded.Add,
     container: Color = GameSpaceTheme.colors.primary,
     content: Color = GameSpaceTheme.colors.onPrimary,
@@ -119,22 +123,12 @@ fun MorphButton(
 ) {
     val haptics = rememberGameSpaceHaptics()
     val source = remember { MutableInteractionSource() }
-    val pressed by source.collectIsPressedAsState()
-    val amp by animateFloatAsState(
-        targetValue = if (pressed) 0f else 0.06f,
-        animationSpec = GameSpaceMotion.fastSpatial(),
-        label = "morphAmp",
-    )
-    val rot by animateFloatAsState(
-        targetValue = if (pressed) 40f else 0f,
-        animationSpec = GameSpaceMotion.defaultSpatial(),
-        label = "morphRot",
-    )
+    val shape = RoundedCornerShape(11.dp)
     Box(
         modifier = modifier
             .size(size)
-            .pressScale(source)
-            .clip(LobedShape(lobes, amp.coerceAtLeast(0f), rot))
+            .pressScale(source, pressed = 0.94f)
+            .clip(shape)
             .background(container)
             .combinedClickable(
                 interactionSource = source,
@@ -153,7 +147,7 @@ fun MorphButton(
             ),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription, tint = content, modifier = Modifier.size(size * 0.44f))
+        Icon(icon, contentDescription, tint = content, modifier = Modifier.size(size * 0.48f))
     }
 }
 
@@ -164,26 +158,28 @@ fun TonalIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    size: Dp = 44.dp,
-    iconSize: Dp = 22.dp,
+    size: Dp = 42.dp,
+    iconSize: Dp = 20.dp,
     tint: Color = GameSpaceTheme.colors.onSurface,
-    containerColor: Color = Color.Transparent,
+    containerColor: Color = GameSpaceTheme.colors.surfaceContainerLow,
 ) {
     val colors = GameSpaceTheme.colors
     val haptics = rememberGameSpaceHaptics()
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val wash by animateColorAsState(
-        targetValue = if (pressed) colors.secondaryContainer else containerColor,
-        animationSpec = GameSpaceMotion.defaultEffects(),
+        targetValue = if (pressed) colors.surfaceBright else containerColor,
+        animationSpec = tween(durationMillis = 120),
         label = "tonalWash",
     )
+    val shape = RoundedCornerShape(11.dp)
     Box(
         modifier = modifier
             .size(size)
-            .pressScale(source)
-            .clip(CircleShape)
+            .pressScale(source, pressed = 0.94f)
+            .clip(shape)
             .background(wash)
+            .border(1.dp, if (containerColor == Color.Transparent) Color.Transparent else colors.outlineVariant, shape)
             .clickable(
                 enabled = enabled,
                 interactionSource = source,

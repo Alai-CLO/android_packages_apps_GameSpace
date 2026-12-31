@@ -120,11 +120,11 @@ fun AppPickerSheet(viewModel: SettingsViewModel, quickStart: Boolean, onDismiss:
             ) {
                 ShapedIcon(
                     icon = Icons.Rounded.Apps,
-                    shape = ExpressiveShapes.Cookie9,
-                    container = colors.primaryContainer,
-                    content = colors.onPrimaryContainer,
-                    size = 44.dp,
-                    iconSize = 22.dp,
+                    shape = RoundedCornerShape(11.dp),
+                    container = colors.surfaceBright,
+                    content = colors.onSurface,
+                    size = 40.dp,
+                    iconSize = 20.dp,
                 )
                 Column(Modifier.weight(1f)) {
                     Text(
@@ -133,7 +133,7 @@ fun AppPickerSheet(viewModel: SettingsViewModel, quickStart: Boolean, onDismiss:
                                 if (quickStart) R.string.quick_start_apps_title
                                 else R.string.add_game
                             ),
-                        style = MaterialTheme.typography.headlineSmallEmphasized,
+                        style = MaterialTheme.typography.titleLarge,
                         color = colors.onSurface,
                     )
                     if (quickStart) {
@@ -190,8 +190,8 @@ fun AppPickerSheet(viewModel: SettingsViewModel, quickStart: Boolean, onDismiss:
                         }
                     else ->
                         LazyColumn(
-                            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 4.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
                         ) {
                             itemsIndexed(apps, key = { _, app -> app.packageName }) { index, app ->
                                 val checked = app.packageName in selected
@@ -218,28 +218,24 @@ fun AppPickerSheet(viewModel: SettingsViewModel, quickStart: Boolean, onDismiss:
                                 Surface(
                                     shape = rowShape,
                                     color =
-                                        if (quickStart && checked) colors.secondaryContainer
-                                        else colors.surfaceContainer,
-                                    border =
-                                        BorderStroke(
-                                            1.dp,
-                                            colors.outlineVariant.copy(alpha = 0.35f),
-                                        ),
+                                        if (quickStart && checked) colors.surfaceBright
+                                        else colors.surfaceContainerLow,
+                                    border = BorderStroke(1.dp, colors.outlineVariant),
                                 ) {
                                     Row(
-                                        modifier = Modifier.fillMaxWidth().then(action).padding(14.dp),
-                                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                                        modifier = Modifier.fillMaxWidth().then(action).padding(12.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
                                         GameAppIcon(
                                             icon = app.icon,
-                                            modifier = Modifier.size(46.dp),
-                                            shape = RoundedCornerShape(14.dp),
+                                            modifier = Modifier.size(42.dp),
+                                            shape = RoundedCornerShape(11.dp),
                                         )
                                         Column(Modifier.weight(1f)) {
                                             Text(
                                                 text = app.label,
-                                                style = MaterialTheme.typography.titleMedium,
+                                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                                                 color = colors.onSurface,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis,
@@ -257,10 +253,10 @@ fun AppPickerSheet(viewModel: SettingsViewModel, quickStart: Boolean, onDismiss:
                                         } else {
                                             ShapedIcon(
                                                 icon = Icons.Rounded.Add,
-                                                shape = ExpressiveShapes.Cookie9,
-                                                container = colors.primaryContainer,
-                                                content = colors.onPrimaryContainer,
-                                                size = 36.dp,
+                                                shape = RoundedCornerShape(9.dp),
+                                                container = colors.surfaceBright,
+                                                content = colors.onSurface,
+                                                size = 34.dp,
                                                 iconSize = 18.dp,
                                             )
                                         }
@@ -277,7 +273,7 @@ fun AppPickerSheet(viewModel: SettingsViewModel, quickStart: Boolean, onDismiss:
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 TextButton(onClick = onDismiss) {
-                    Text(stringResource(android.R.string.cancel))
+                    Text(stringResource(android.R.string.cancel), color = colors.onSurface)
                 }
                 if (quickStart) {
                     Button(
@@ -286,15 +282,18 @@ fun AppPickerSheet(viewModel: SettingsViewModel, quickStart: Boolean, onDismiss:
                             viewModel.updateQuickStartApps(selected.joinToString(","))
                             onDismiss()
                         },
-                        shape = CircleShape,
-                        modifier = Modifier.weight(1f).heightIn(min = 52.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = colors.primary,
+                            contentColor = colors.onPrimary,
+                        ),
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                     ) {
-                        Icon(Icons.Rounded.Check, contentDescription = null)
+                        Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            text =
-                                "${stringResource(R.string.save)} (${selected.size})",
-                            style = MaterialTheme.typography.titleMedium,
+                            text = "${stringResource(R.string.save)} (${selected.size})",
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                         )
                     }
                 }
@@ -356,13 +355,13 @@ fun GameOptionsSheet(
             ) {
                 GameAppIcon(
                     icon = game.icon,
-                    modifier = Modifier.size(68.dp),
-                    shape = RoundedCornerShape(20.dp),
+                    modifier = Modifier.size(52.dp),
+                    shape = RoundedCornerShape(13.dp),
                 )
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
                         text = game.label,
-                        style = MaterialTheme.typography.headlineSmallEmphasized,
+                        style = MaterialTheme.typography.titleLarge,
                         color = colors.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -382,11 +381,10 @@ fun GameOptionsSheet(
                         onDismiss()
                     },
                     contentDescription = stringResource(R.string.launch_game),
-                    size = 54.dp,
+                    size = 44.dp,
                     icon = Icons.Rounded.PlayArrow,
                     container = colors.primary,
                     content = colors.onPrimary,
-                    lobes = 9,
                 )
             }
 
@@ -397,28 +395,22 @@ fun GameOptionsSheet(
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    modes.forEachIndexed { idx, mode ->
+                    modes.forEach { mode ->
                         val selected = game.mode == mode
-                        val shape =
-                            when (mode) {
-                                2 -> ExpressiveShapes.Burst8
-                                3 -> ExpressiveShapes.Cookie8
-                                else -> ExpressiveShapes.Clover4
-                            }
                         val bg by
                             animateColorAsState(
                                 targetValue =
-                                    if (selected) colors.primaryContainer
-                                    else colors.surfaceContainer,
+                                    if (selected) colors.primary
+                                    else colors.surfaceBright,
                                 animationSpec = GameSpaceMotion.fastEffects(),
                                 label = "sheet_mode_bg",
                             )
                         val fg by
                             animateColorAsState(
                                 targetValue =
-                                    if (selected) colors.onPrimaryContainer else colors.onSurface,
+                                    if (selected) colors.onPrimary else colors.onSurface,
                                 animationSpec = GameSpaceMotion.fastEffects(),
                                 label = "sheet_mode_fg",
                             )
@@ -430,31 +422,23 @@ fun GameOptionsSheet(
                             },
                             modifier = Modifier.weight(1f).pressScale(interaction),
                             interactionSource = interaction,
-                            shape = ExpressiveShapes.diagonal(idx, 24, 12),
+                            shape = RoundedCornerShape(12.dp),
                             color = bg,
                             contentColor = fg,
                             border =
-                                BorderStroke(
-                                    width = if (selected) 1.5.dp else 1.dp,
-                                    color =
-                                        if (selected) colors.primary
-                                        else colors.outlineVariant.copy(alpha = 0.4f),
-                                ),
+                                if (selected) null
+                                else BorderStroke(1.dp, colors.outlineVariant),
                         ) {
                             Column(
-                                modifier = Modifier.padding(vertical = 14.dp, horizontal = 8.dp),
+                                modifier = Modifier.padding(vertical = 12.dp, horizontal = 8.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp),
                             ) {
-                                ShapedIcon(
-                                    icon = gameModeIcon(mode),
-                                    shape = shape,
-                                    container =
-                                        if (selected) colors.primary else colors.surfaceContainerHigh,
-                                    content =
-                                        if (selected) colors.onPrimary else colors.onSurfaceVariant,
-                                    size = 40.dp,
-                                    iconSize = 20.dp,
+                                Icon(
+                                    imageVector = gameModeIcon(mode),
+                                    contentDescription = null,
+                                    tint = fg,
+                                    modifier = Modifier.size(20.dp),
                                 )
                                 Text(
                                     text = gameModeLabel(mode),
@@ -520,17 +504,18 @@ fun GameOptionsSheet(
                     haptics.reject()
                     removeDialog = true
                 },
-                shape = CircleShape,
-                color = colors.errorContainer.copy(alpha = 0.7f),
-                contentColor = colors.onErrorContainer,
+                shape = RoundedCornerShape(12.dp),
+                color = colors.errorContainer,
+                contentColor = colors.error,
+                border = BorderStroke(1.dp, colors.error.copy(alpha = 0.35f)),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Row(
-                    modifier = Modifier.padding(vertical = 14.dp),
+                    modifier = Modifier.padding(vertical = 13.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(Icons.Rounded.DeleteOutline, contentDescription = null)
+                    Icon(Icons.Rounded.DeleteOutline, contentDescription = null, modifier = Modifier.size(18.dp))
                     Text(
                         text = stringResource(R.string.game_remove_title),
                         style = MaterialTheme.typography.titleSmall,

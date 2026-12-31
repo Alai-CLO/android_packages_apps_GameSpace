@@ -81,6 +81,8 @@ import io.chaldeaprjkt.gamespace.ui.components.pressScale
 import io.chaldeaprjkt.gamespace.ui.theme.ExpressiveShapes
 import io.chaldeaprjkt.gamespace.ui.theme.GameSpaceMotion
 import io.chaldeaprjkt.gamespace.ui.theme.GameSpaceTheme
+import io.chaldeaprjkt.gamespace.ui.theme.GlassTier
+import io.chaldeaprjkt.gamespace.ui.theme.gameSpaceGlass
 import io.chaldeaprjkt.gamespace.ui.theme.rememberGameSpaceHaptics
 import io.chaldeaprjkt.gamespace.utils.GameModeUtils
 import kotlinx.coroutines.*
@@ -135,15 +137,19 @@ internal fun GamePanelCard(
     val time = rememberCurrentTime()
 
     val colors = GameSpaceTheme.colors
-    val panelShape = RoundedCornerShape(24.dp)
+    val panelShape = RoundedCornerShape(20.dp)
     Surface(
         modifier = Modifier
             .width(panelWidth)
-            .wrapContentHeight(),
+            .wrapContentHeight()
+            .gameSpaceGlass(
+                shape = panelShape,
+                tier = GlassTier.OVERLAY,
+                fallbackColor = colors.surfaceContainerLow,
+            ),
         shape = panelShape,
-        color = colors.surfaceContainer,
-        border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.45f)),
-        shadowElevation = 6.dp,
+        color = Color.Transparent,
+        shadowElevation = 0.dp,
     ) {
         GamePanelContent(
             appSettings = appSettings,
@@ -276,9 +282,9 @@ private fun GamePanelContent(
                                 boost.toggle()
                             },
                             modifier = Modifier.size(30.dp),
-                            shape = ExpressiveShapes.Cookie9,
-                            color = colors.primaryContainer,
-                            contentColor = colors.onPrimaryContainer,
+                            shape = RoundedCornerShape(9.dp),
+                            color = colors.primary,
+                            contentColor = colors.onPrimary,
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
@@ -295,8 +301,8 @@ private fun GamePanelContent(
                             navigate(PanelScreen.Edit)
                         },
                         modifier = Modifier.size(30.dp),
-                        shape = ExpressiveShapes.Cookie9,
-                        color = colors.surfaceContainerHigh,
+                        shape = RoundedCornerShape(9.dp),
+                        color = colors.surfaceBright,
                         contentColor = colors.onSurfaceVariant,
                     ) {
                         Box(contentAlignment = Alignment.Center) {
@@ -317,7 +323,7 @@ private fun GamePanelContent(
                         size = 30.dp,
                         iconSize = 14.dp,
                         tint = colors.onSurfaceVariant,
-                        containerColor = colors.surfaceContainerHigh,
+                        containerColor = colors.surfaceBright,
                     )
                 }
             }
@@ -337,8 +343,8 @@ private fun GamePanelContent(
             }
             GameModeSelector(selectedMode, onModeChange)
             Surface(
-                shape = RoundedCornerShape(14.dp),
-                color = colors.surfaceContainerHigh,
+                shape = RoundedCornerShape(10.dp),
+                color = colors.surfaceBright,
                 modifier = Modifier.fillMaxWidth().height(32.dp),
             ) {
                 Row(
@@ -351,7 +357,7 @@ private fun GamePanelContent(
                     ).forEach { (isControlsTab, label) ->
                         val active = controls == isControlsTab
                         val bg by animateColorAsState(
-                            if (active) colors.primaryContainer else Color.Transparent,
+                            if (active) colors.primary else Color.Transparent,
                             animationSpec = GameSpaceMotion.fastEffects(),
                             label = "tab_bg",
                         )
